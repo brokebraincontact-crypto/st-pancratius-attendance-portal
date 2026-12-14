@@ -50,7 +50,7 @@ export default function TeacherLoginPage() {
         role = (profile2 as { role?: string } | null)?.role;
       }
 
-      if (role === "admin" || role === "super_admin") {
+      if (role === "admin" || role === "secondary_admin" || role === "super_admin") {
         await supabase.auth.signOut();
         setError("This is an admin account. Please use the Admin sign-in page instead.");
         return;

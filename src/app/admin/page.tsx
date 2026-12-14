@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthContext } from "@/lib/auth-context";
 import { supabase } from "@/lib/supabase";
+import { DashboardBanner } from "@/components/DashboardBanner";
 import { todayISODateLagos, formatTime, formatDateLong } from "@/lib/utils";
 import type { TeacherAttendance, Teacher } from "@/lib/types";
 import {
@@ -13,7 +14,6 @@ import {
   Clock,
   ArrowRight,
   UserCheck,
-  CalendarDays,
 } from "lucide-react";
 
 export default function AdminOverviewPage() {
@@ -22,8 +22,7 @@ export default function AdminOverviewPage() {
   const [todayRecords, setTodayRecords] = useState<TeacherAttendance[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const name = admin?.full_name || profile?.full_name || "Admin";
-  const firstName = name.split(" ")[0];
+  const firstName = admin?.first_name?.trim() || profile?.first_name?.trim() || admin?.full_name?.split(" ")[0] || profile?.full_name?.split(" ")[0] || "Admin";
   const today = todayISODateLagos();
 
   useEffect(() => {
@@ -31,10 +30,10 @@ export default function AdminOverviewPage() {
       setLoading(true);
       try {
         const [tRes, aRes] = await Promise.all([
-          supabase.from("teachers").select("*").order("full_name", { ascending: true }),
+          supabase.from("teachers").select("id,full_name,email").order("full_name", { ascending: true }),
           supabase
             .from("teacher_attendance")
-            .select("*")
+            .select("id,teacher_id,teacher_name,teacher_email,date,sign_in_time,sign_out_time,status,is_late,late_minutes")
             .eq("date", today)
             .order("sign_in_time", { ascending: false }),
         ]);
@@ -53,19 +52,7 @@ export default function AdminOverviewPage() {
 
   return (
     <div className="p-5 sm:p-8 max-w-7xl mx-auto page-enter">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
-        <div>
-          <p className="text-sm font-medium text-[#B8892E] mb-1">Admin dashboard</p>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#0A1628] tracking-[-0.01em]">
-            Welcome, {firstName}.
-          </h1>
-          <p className="mt-2 text-[#5C6F85]">{formatDateLong(new Date().toISOString())}</p>
-        </div>
-        <div className="inline-flex items-center gap-2 text-sm text-[#5C6F85] bg-white border border-[#E8EDF3] px-4 py-2 rounded-full">
-          <CalendarDays size={16} className="text-emerald" />
-          {today}
-        </div>
-      </div>
+      <DashboardBanner audience="Admin" firstName={firstName} date={formatDateLong(new Date().toISOString())} />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">

@@ -17,6 +17,7 @@ export default function AdminSettingsPage() {
   const isSuper = profile?.role === "super_admin" || !!admin?.is_super_admin;
   const logoInputRef = useRef<HTMLInputElement>(null);
   const heroInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -24,6 +25,8 @@ export default function AdminSettingsPage() {
   const [locating, setLocating] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingHero, setUploadingHero] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [bannerUrl, setBannerUrl] = useState("");
 
   const [schoolName, setSchoolName] = useState("ST PANCRATIUS SECONDARY SCHOOL EBE");
   const [schoolAddress, setSchoolAddress] = useState("Ebe, Enugu State, Nigeria");
@@ -56,19 +59,14 @@ export default function AdminSettingsPage() {
           if (typeof v === "string") return v.replace(/^"|"$/g, "");
           return String(v);
         };
-        const b = (v: unknown, fallback: boolean) => {
-          if (v === null || v === undefined) return fallback;
-          if (typeof v === "boolean") return v;
-          if (typeof v === "string") return v === "true";
-          return Boolean(v);
-        };
         if (map.school_name_full) setSchoolName(s(map.school_name_full, schoolName));
         if (map.school_address) setSchoolAddress(s(map.school_address, schoolAddress));
         if (map.school_lat !== null && map.school_lat !== undefined && String(map.school_lat) !== "null") setLat(String(map.school_lat));
         if (map.school_lng !== null && map.school_lng !== undefined && String(map.school_lng) !== "null") setLng(String(map.school_lng));
         if (map.school_radius_meters !== null && map.school_radius_meters !== undefined) setRadius(String(map.school_radius_meters));
         if (map.late_time) setLateTime(s(map.late_time, "08:00"));
-        setGeofenceEnabled(b(map.geofence_enabled, false));
+        setGeofenceEnabled(true);
+        if (map.banner_image_url) setBannerUrl(s(map.banner_image_url, ""));
 
         if (map.site_content && typeof map.site_content === "object") {
           setContent(mergeSiteContent(map.site_content));
@@ -93,6 +91,7 @@ export default function AdminSettingsPage() {
 
   async function saveAttendanceSettings(e: React.FormEvent) {
     e.preventDefault();
+    if (!isSuper) { toast.error("Only the primary administrator can change portal settings."); return; }
     setSaving(true);
     try {
       const latNum = lat.trim() === "" ? null : Number(lat);
@@ -110,7 +109,7 @@ export default function AdminSettingsPage() {
         { key: "school_lng", value: lngNum },
         { key: "school_radius_meters", value: radiusNum },
         { key: "late_time", value: lateTime },
-        { key: "geofence_enabled", value: geofenceEnabled },
+        { key: "geofence_enabled", value: true },
       ];
 
       for (const row of rows) {
@@ -135,6 +134,7 @@ export default function AdminSettingsPage() {
 
   async function saveSiteContent(e: React.FormEvent) {
     e.preventDefault();
+    if (!isSuper) { toast.error("Only the primary administrator can change portal settings."); return; }
     setSavingContent(true);
     try {
       const next = { ...content, school_name_full: content.school_name_full.trim() };
@@ -169,14 +169,15 @@ export default function AdminSettingsPage() {
   }
 
   async function uploadSiteImage(kind: "logo" | "hero", file: File) {
+    if (!isSuper) { toast.error("Only the primary administrator can change portal settings."); return; }
     if (kind === "logo") setUploadingLogo(true); else setUploadingHero(true);
     try {
       if (!file.type.startsWith("image/")) throw new Error("Please select an image file.");
       if (file.size > 6 * 1024 * 1024) throw new Error("Image too large (max 6MB).");
       const path = `site/${kind}-${Date.now()}-${fileNameSafe(file.name)}`;
-      const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
+      const { error: upErr } = await supabase.storage.from("site-assets").upload(path, file, { upsert: true, contentType: file.type });
       if (upErr) throw upErr;
-      const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
+      const { data: pub } = supabase.storage.from("site-assets").getPublicUrl(path);
       const url = pub.publicUrl;
       const next = { ...content, [kind === "logo" ? "logo_url" : "hero_image_url"]: url } as SiteContent;
       setContent(next);
@@ -189,6 +190,47 @@ export default function AdminSettingsPage() {
     } finally {
       if (kind === "logo") setUploadingLogo(false); else setUploadingHero(false);
     }
+  }
+
+  async function uploadDashboardBanner(file?: File) {
+    if (!isSuper) { toast.error("Only the primary administrator can change portal settings."); return; }
+    if (!file) return;
+    setUploadingBanner(true);
+    try {
+      if (!file.type.startsWith("image/")) throw new Error("Please select an image file.");
+      if (file.size > 8 * 1024 * 1024) throw new Error("Image too large (maximum 8 MB).");
+      const objectUrl = URL.createObjectURL(file);
+      const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error("Could not read this image.")); img.src = objectUrl;
+      });
+      URL.revokeObjectURL(objectUrl);
+      const scale = Math.min(1, 1800 / image.width);
+      const canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round(image.width * scale)); canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d"); if (!context) throw new Error("Image processing is not supported in this browser.");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not optimize the banner image.")), "image/webp", 0.84));
+      const path = `site/dashboard-banner-${Date.now()}.webp`;
+      const { error: uploadError } = await supabase.storage.from("site-assets").upload(path, blob, { contentType: "image/webp", upsert: false });
+      if (uploadError) throw uploadError;
+      const publicUrl = supabase.storage.from("site-assets").getPublicUrl(path).data.publicUrl;
+      const { error } = await supabase.from("site_settings").upsert({ key: "banner_image_url", value: publicUrl }, { onConflict: "key" });
+      if (error) throw error;
+      setBannerUrl(publicUrl);
+      try { localStorage.setItem("stp:dashboard-banner", publicUrl); } catch {}
+      toast.success("Dashboard banner saved.");
+    } catch (err) { toast.error(friendlyError(err)); }
+    finally { setUploadingBanner(false); if (bannerInputRef.current) bannerInputRef.current.value = ""; }
+  }
+
+  async function removeDashboardBanner() {
+    if (!isSuper) { toast.error("Only the primary administrator can change portal settings."); return; }
+    try {
+      const { error } = await supabase.from("site_settings").upsert({ key: "banner_image_url", value: null }, { onConflict: "key" });
+      if (error) throw error;
+      setBannerUrl("");
+      try { localStorage.removeItem("stp:dashboard-banner"); } catch {}
+      toast.success("Dashboard banner removed.");
+    } catch (err) { toast.error(friendlyError(err)); }
   }
 
   async function createInvite(e: React.FormEvent) {
@@ -391,6 +433,24 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
+            <div className="mt-5 rounded-xl border border-[#EDF1F5] p-4">
+              <p className="text-sm font-medium text-[#1A2433] mb-2">Dashboard welcome banner</p>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="h-24 sm:h-28 flex-1 rounded-xl overflow-hidden bg-[#0A1628] border border-[#E3E8EF] flex items-center justify-center">
+                  {bannerUrl ? <img src={bannerUrl} alt="Dashboard banner preview" className="w-full h-full object-cover" /> : <span className="text-sm text-white/55">No dashboard banner uploaded</span>}
+                </div>
+                <div className="flex items-center gap-2">
+                  <input ref={bannerInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; void uploadDashboardBanner(file); }} />
+                  <button type="button" onClick={() => bannerInputRef.current?.click()} disabled={uploadingBanner} className="btn-outline !py-2 !px-3 text-sm">
+                    {uploadingBanner ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+                    {uploadingBanner ? "Uploading..." : "Upload banner"}
+                  </button>
+                  {bannerUrl && <button type="button" onClick={() => void removeDashboardBanner()} className="text-xs text-red-600 hover:underline">Remove</button>}
+                </div>
+              </div>
+              <p className="text-xs text-[#7B8CA3] mt-2">Images are resized and optimized before upload. This banner appears on admin and teacher dashboards.</p>
+            </div>
+
             <div className="mt-6">
               <button type="button" onClick={saveSiteContent} disabled={savingContent} className="btn-primary">
                 {savingContent ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
@@ -410,14 +470,13 @@ export default function AdminSettingsPage() {
             <div className="flex items-center justify-between gap-4 rounded-xl border border-[#EDF1F5] bg-[#FAFBFC] p-4 mb-6">
               <div>
                 <p className="text-sm font-medium text-[#1A2433]">Geofence (location restriction)</p>
-                <p className="text-xs text-[#7B8CA3] mt-0.5">
-                  {geofenceEnabled ? "Teachers must be inside the school compound to sign in/out." : "Currently OFF — teachers can sign in from anywhere (useful until you set the school location)."}
-                </p>
+                <p className="text-xs text-[#7B8CA3] mt-0.5">Location enforcement is mandatory. Attendance fails closed until verified school coordinates and radius are configured.</p>
               </div>
               <button
                 type="button"
-                onClick={() => setGeofenceEnabled((v) => !v)}
-                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium ${geofenceEnabled ? "bg-emerald-pale text-emerald" : "bg-amber-50 text-amber-800"}`}
+                disabled
+                aria-label="Mandatory geofence is enabled"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-emerald-pale text-emerald cursor-not-allowed"
               >
                 {geofenceEnabled ? <ToggleRight size={20} /> : <ToggleLeft size={20} />}
                 {geofenceEnabled ? "On" : "Off"}
@@ -493,12 +552,12 @@ export default function AdminSettingsPage() {
               <h2 className="font-semibold text-[#0A1628]">Admin access</h2>
             </div>
             <p className="text-sm text-[#5C6F85] mb-6">
-              Only the Super Admin can invite another administrator. Teacher accounts cannot be used as admin accounts.
+              Only the primary administrator can invite another administrator. Teacher accounts cannot be used as administrator accounts.
             </p>
 
             {!isSuper ? (
               <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                Only the Super Admin can create admin invites.
+                Only the primary administrator can create administrator invites.
               </div>
             ) : (
               <form onSubmit={createInvite} className="space-y-4">

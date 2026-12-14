@@ -33,15 +33,24 @@ export default function Home() {
   const [content, setContent] = useState<SiteContent>(defaultSiteContent);
 
   useEffect(() => {
+    const updateVisibility = () => document.documentElement.classList.toggle("tab-hidden", document.hidden);
+    updateVisibility(); document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
+
+  useEffect(() => {
     async function load() {
       const { data } = await supabase
         .from("site_settings")
         .select("key,value")
-        .in("key", ["site_content", "school_name_full"]);
+        .in("key", ["site_content", "school_name_full", "primary_color", "theme", "wallpaper_id"]);
       const map: Record<string, unknown> = {};
       for (const row of (data as { key: string; value: unknown }[]) || []) {
         map[row.key] = row.value;
       }
+      if (typeof map.primary_color === "string") document.documentElement.style.setProperty("--portal-primary", map.primary_color);
+      if (typeof map.theme === "string") document.documentElement.dataset.portalTheme = map.theme;
+      if (typeof map.wallpaper_id === "string") document.documentElement.dataset.portalWallpaper = map.wallpaper_id;
       let merged = defaultSiteContent;
       if (map.site_content && typeof map.site_content === "object") {
         merged = mergeSiteContent(map.site_content);
@@ -63,6 +72,7 @@ export default function Home() {
     <main className="min-h-screen bg-[#0A1628] text-white overflow-x-hidden" style={{ ["--primary" as string]: primary, ["--accent" as string]: accent }}>
       {/* HERO */}
       <section className="relative min-h-screen flex flex-col hero-mesh noise">
+        <div aria-hidden="true" className="home-particles pointer-events-none absolute inset-0 overflow-hidden">{Array.from({length:16},(_,i)=><i key={i} className={`home-bubble home-bubble-${i+1}`}/>)}</div>
         {/* Decorative layers */}
         <div className="absolute inset-0 grid-pattern pointer-events-none" />
         {content.show_effects && (
