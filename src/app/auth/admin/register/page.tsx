@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/AuthShell";
@@ -22,6 +22,11 @@ export default function AdminRegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("invite");
+    if (code) setForm((current) => ({ ...current, inviteCode: code }));
+  }, []);
+
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
   }
@@ -39,7 +44,7 @@ export default function AdminRegisterPage() {
       setError("Passwords do not match.");
       return;
     }
-    // Invite code is required for invited admins. The pre-registered Super Admin
+    // Invite code is required for invited admins. The pre-registered primary administrator
     // can set up their account without a code (verified server-side via admins table).
 
     setLoading(true);
@@ -101,16 +106,16 @@ export default function AdminRegisterPage() {
         if (inviteErr) throw inviteErr;
 
         if (result !== "ok") {
-          // Before failing, check if this user is already an authorised admin (e.g. super admin bootstrap)
+          // Before failing, check if this user is already an authorised admin (e.g. primary administrator bootstrap)
           const { data: profile } = await supabase.rpc("my_profile");
           const role = (profile as { role?: string } | null)?.role;
-          if (role === "admin" || role === "super_admin") {
+          if (role === "admin" || role === "secondary_admin" || role === "super_admin") {
             router.push("/admin");
             router.refresh();
             return;
           }
           await supabase.auth.signOut();
-          setError("The invite code is invalid, expired, or does not match this email address. Please check with the Super Admin.");
+          setError("The invite code is invalid, expired, or does not match this email address. Please check with the primary administrator.");
           return;
         }
       }
@@ -118,9 +123,9 @@ export default function AdminRegisterPage() {
       // Verify the user is actually an admin
       const { data: profile } = await supabase.rpc("my_profile");
       const role = (profile as { role?: string } | null)?.role;
-      if (role !== "admin" && role !== "super_admin") {
+      if (role !== "admin" && role !== "secondary_admin" && role !== "super_admin") {
         await supabase.auth.signOut();
-        setError("No admin account was found for this email. Admin access requires a valid invite from the Super Admin.");
+        setError("No admin account was found for this email. Admin access requires a valid invite from the primary administrator.");
         return;
       }
 
@@ -138,7 +143,7 @@ export default function AdminRegisterPage() {
       side="admin"
       eyebrow="Admin Portal"
       title="Authorised access only."
-      description="Admin accounts are created by invitation from the school's Super Admin. You will need a valid invite code."
+      description="Admin accounts are created by invitation from the school's primary administrator. You will need a valid invite code."
     >
       <div className="mb-6">
         <p className="text-xs font-semibold tracking-wide uppercase text-[#B8892E] mb-1.5">Admin setup</p>
@@ -153,7 +158,7 @@ export default function AdminRegisterPage() {
 
       <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
         <Shield size={18} className="flex-shrink-0 mt-0.5" />
-        <p>Invited admins need an invite code from the Super Admin. Teacher accounts cannot be used here.</p>
+        <p>Invited admins need an invite code from the primary administrator. Teacher accounts cannot be used here.</p>
       </div>
 
       {error && (
@@ -248,7 +253,7 @@ export default function AdminRegisterPage() {
       </form>
 
       <p className="mt-6 text-xs text-[#7B8CA3] leading-relaxed">
-        If you don&apos;t have an invite code, contact the school Super Admin.
+        If you don&apos;t have an invite code, contact the school primary administrator.
       </p>
     </AuthShell>
   );

@@ -60,7 +60,7 @@ export function useAuth(): AuthState {
           setTeacher((t as Teacher) ?? null);
         }
         setAdmin(null);
-      } else if (prof?.role === "admin" || prof?.role === "super_admin") {
+      } else if (prof?.role === "admin" || prof?.role === "secondary_admin" || prof?.role === "super_admin") {
         const { data: a } = await supabase
           .from("admins")
           .select("*")

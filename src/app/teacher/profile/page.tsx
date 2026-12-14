@@ -11,15 +11,19 @@ import { toast } from "sonner";
 export default function TeacherProfilePage() {
   const { teacher, userId, email, refresh } = useAuthContext();
   const profileInputRef = useRef<HTMLInputElement>(null);
-  const faceInputRef = useRef<HTMLInputElement>(null);
-
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const faceStreamRef = useRef<MediaStream | null>(null);
+  const [faceSetupOpen, setFaceSetupOpen] = useState(false);
+  const [cameraStarting, setCameraStarting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingProfile, setUploadingProfile] = useState(false);
   const [uploadingFace, setUploadingFace] = useState(false);
   const [faceStatus, setFaceStatus] = useState<string | null>(null);
+  const [facePhotoView, setFacePhotoView] = useState<string | null>(null);
 
   const [form, setForm] = useState({
-    full_name: "",
+    first_name: "",
+    surname: "",
     phone: "",
     address: "",
     subjects: "",
@@ -29,7 +33,8 @@ export default function TeacherProfilePage() {
   useEffect(() => {
     if (teacher) {
       setForm({
-        full_name: teacher.full_name || "",
+        first_name: teacher.first_name || teacher.full_name?.split(" ")[0] || "",
+        surname: teacher.surname || teacher.full_name?.split(" ").slice(1).join(" ") || "",
         phone: teacher.phone || "",
         address: teacher.address || "",
         subjects: teacher.subjects || teacher.subject || "",
@@ -37,6 +42,44 @@ export default function TeacherProfilePage() {
       });
     }
   }, [teacher]);
+
+  useEffect(() => {
+    if (faceSetupOpen && videoRef.current && faceStreamRef.current) {
+      videoRef.current.srcObject = faceStreamRef.current;
+      void videoRef.current.play().catch(() => undefined);
+    }
+  }, [faceSetupOpen, cameraStarting]);
+
+  useEffect(() => () => faceStreamRef.current?.getTracks().forEach((track) => track.stop()), []);
+
+  async function openFaceCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) { toast.error("Camera required for attendance face setup."); return; }
+    setCameraStarting(true);
+    try {
+      faceStreamRef.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 800 }, height: { ideal: 800 } }, audio: false });
+      setFaceSetupOpen(true);
+    } catch { toast.error("Camera permission is required to enroll your Attendance Face."); }
+    finally { setCameraStarting(false); }
+  }
+
+  function stopFaceCamera() {
+    faceStreamRef.current?.getTracks().forEach((track) => track.stop());
+    faceStreamRef.current = null;
+    setFaceSetupOpen(false);
+  }
+
+  async function captureFaceTemplate() {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth) { toast.error("Camera is not ready yet."); return; }
+    const scale = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement("canvas"); canvas.width = Math.round(video.videoWidth * scale); canvas.height = Math.round(video.videoHeight * scale);
+    canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", .84));
+    if (!blob) { toast.error("Could not capture a photo."); return; }
+    const captured = new File([blob], `attendance-face-${Date.now()}.webp`, { type: "image/webp" });
+    stopFaceCamera();
+    await uploadPhoto("face", captured);
+  }
 
   function set<K extends keyof typeof form>(k: K, v: string) {
     setForm((f) => ({ ...f, [k]: v }));
@@ -49,10 +92,13 @@ export default function TeacherProfilePage() {
     try {
       const subjects = form.subjects.trim();
       const streams = form.streams.trim();
+      const fullName = [form.first_name.trim(), form.surname.trim()].filter(Boolean).join(" ");
       const { error } = await supabase
         .from("teachers")
         .update({
-          full_name: form.full_name.trim(),
+          first_name: form.first_name.trim(),
+          surname: form.surname.trim(),
+          full_name: fullName,
           phone: form.phone.trim(),
           address: form.address.trim(),
           subjects: subjects,
@@ -95,21 +141,21 @@ export default function TeacherProfilePage() {
         descriptorArr = descriptorToArray(desc);
       }
 
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-      const path = `${userId}/${kind}-${Date.now()}-${fileNameSafe(file.name || `photo.${ext}`)}`;
+      const optimized = await compressImage(file);
+      const bucket = kind === "face" ? "teacher-faces" : "avatars";
+      const path = `${userId}/${kind}-${Date.now()}-${fileNameSafe(file.name || "photo")}.webp`;
 
       const { error: uploadErr } = await supabase.storage
-        .from("avatars")
-        .upload(path, file, { upsert: true, contentType: file.type });
+        .from(bucket)
+        .upload(path, optimized, { upsert: true, contentType: "image/webp" });
       if (uploadErr) throw uploadErr;
 
-      const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
-      const url = pub.publicUrl;
+      const url = kind === "face" ? path : supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
 
       if (kind === "profile") {
         const { error: upErr } = await supabase
           .from("teachers")
-          .update({ profile_photo_url: url, avatar_url: url, updated_at: new Date().toISOString() })
+          .update({ dashboard_picture_url: url, profile_photo_url: url, avatar_url: url, updated_at: new Date().toISOString() })
           .eq("id", teacher.id);
         if (upErr) throw upErr;
         // also sync avatar across tables
@@ -140,6 +186,14 @@ export default function TeacherProfilePage() {
     }
   }
 
+  function compressImage(file: File): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+      const image = new Image(); const objectUrl = URL.createObjectURL(file);
+      image.onload = () => { URL.revokeObjectURL(objectUrl); const scale = Math.min(1, 800 / Math.max(image.width, image.height)); const canvas = document.createElement("canvas"); canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale); canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height); canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Could not optimize the image.")), "image/webp", .84); };
+      image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Could not read the selected image.")); }; image.src = objectUrl;
+    });
+  }
+
   function fileToDataUrl(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -149,8 +203,15 @@ export default function TeacherProfilePage() {
     });
   }
 
-  const profilePhoto = teacher?.profile_photo_url || teacher?.avatar_url || null;
-  const facePhoto = teacher?.face_photo_url || null;
+  const profilePhoto = teacher?.dashboard_picture_url || teacher?.profile_photo_url || teacher?.avatar_url || null;
+  const facePhoto = teacher?.face_photo_url || teacher?.attendance_face_url || null;
+  useEffect(() => {
+    if (!facePhoto) { setFacePhotoView(null); return; }
+    if (facePhoto.startsWith("http")) { setFacePhotoView(facePhoto); return; }
+    let alive = true;
+    void supabase.storage.from("teacher-faces").createSignedUrl(facePhoto, 300).then(({data}) => { if (alive) setFacePhotoView(data?.signedUrl || null); });
+    return () => { alive = false; };
+  }, [facePhoto]);
 
   return (
     <div className="p-5 sm:p-8 max-w-5xl mx-auto page-enter">
@@ -208,7 +269,7 @@ export default function TeacherProfilePage() {
           </div>
 
           {/* Attendance face photo */}
-          <div className="rounded-2xl bg-white border border-[#E8EDF3] shadow-soft p-6">
+          <div id="attendance" className="rounded-2xl bg-white border border-[#E8EDF3] shadow-soft p-6 scroll-mt-24">
             <div className="flex items-center gap-2 mb-4">
               <ScanFace size={18} className="text-emerald" />
               <h2 className="font-semibold text-[#0A1628]">Attendance face photo</h2>
@@ -220,33 +281,22 @@ export default function TeacherProfilePage() {
               <div className="w-24 h-24 rounded-2xl bg-[#F0F4F8] border border-[#E3E8EF] overflow-hidden flex items-center justify-center text-[#9AA9BA] flex-shrink-0">
                 {facePhoto ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={facePhoto} alt="Attendance face" className="w-full h-full object-cover" />
+                  <img src={facePhotoView || ""} alt="Attendance face" className="w-full h-full object-cover" />
                 ) : (
                   <ScanFace size={32} />
                 )}
               </div>
               <div>
-                <input
-                  ref={faceInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) uploadPhoto("face", f);
-                    e.target.value = "";
-                  }}
-                />
                 <button
                   type="button"
-                  onClick={() => faceInputRef.current?.click()}
-                  disabled={uploadingFace}
+                  onClick={() => void openFaceCamera()}
+                  disabled={uploadingFace || cameraStarting || !!facePhoto}
                   className="btn-primary !py-2.5 !px-4 text-sm"
                 >
-                  {uploadingFace ? <Loader2 size={16} className="animate-spin" /> : <ScanFace size={16} />}
-                  {uploadingFace ? "Processing..." : facePhoto ? "Update face photo" : "Upload face photo"}
+                  {uploadingFace || cameraStarting ? <Loader2 size={16} className="animate-spin" /> : <ScanFace size={16} />}
+                  {uploadingFace ? "Processing..." : cameraStarting ? "Opening camera..." : facePhoto ? "Enrolled · ask Admin to re-enroll" : "Set up with camera"}
                 </button>
-                <p className="text-[11px] text-[#8A9AB0] mt-2">Clear front-facing photo.</p>
+                <p className="text-[11px] text-white/40 mt-2">Live camera capture only · no gallery upload.</p>
               </div>
             </div>
 
@@ -280,16 +330,9 @@ export default function TeacherProfilePage() {
             </p>
 
             <form onSubmit={saveProfile} className="space-y-5">
-              <div>
-                <label className="label" htmlFor="full_name">Full name</label>
-                <input
-                  id="full_name"
-                  className="input"
-                  value={form.full_name}
-                  onChange={(e) => set("full_name", e.target.value)}
-                  placeholder="Your full name"
-                  required
-                />
+              <div className="grid sm:grid-cols-2 gap-5">
+                <div><label className="label" htmlFor="first_name">First name</label><input id="first_name" className="input" value={form.first_name} onChange={(e) => set("first_name", e.target.value)} placeholder="First name" required /></div>
+                <div><label className="label" htmlFor="surname">Surname</label><input id="surname" className="input" value={form.surname} onChange={(e) => set("surname", e.target.value)} placeholder="Surname" required /></div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-5">
@@ -361,6 +404,7 @@ export default function TeacherProfilePage() {
           </div>
         </div>
       </div>
+      {faceSetupOpen && <div className="fixed inset-0 z-[70] grid place-items-center p-4"><button className="absolute inset-0 bg-black/75 backdrop-blur-lg" aria-label="Close camera" onClick={stopFaceCamera}/><section className="relative w-full max-w-xl glass-dark rounded-[28px] p-5 sm:p-7"><div className="flex items-center justify-between mb-4"><div><h2 className="font-serif text-2xl text-white">Attendance Face Setup</h2><p className="text-xs text-white/50 mt-1">Look into the camera · eyes open · good light</p></div><button type="button" className="icon-button" onClick={stopFaceCamera} aria-label="Close">×</button></div><div className="relative overflow-hidden rounded-2xl bg-black aspect-[4/3]"><video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover"/><div className="face-oval-guide"/><p className="absolute bottom-3 left-3 right-3 text-center text-xs text-white bg-black/45 rounded-full px-3 py-2">Put your face in the oval, eyes open, look at camera</p></div><div className="flex justify-end gap-3 mt-5"><button type="button" className="btn-outline" onClick={stopFaceCamera}>Cancel</button><button type="button" className="btn-primary" onClick={()=>void captureFaceTemplate()}><Camera size={17}/>Capture live photo</button></div></section></div>}
     </div>
   );
 }

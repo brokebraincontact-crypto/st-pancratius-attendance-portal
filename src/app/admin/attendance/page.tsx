@@ -11,28 +11,45 @@ export default function AdminAttendancePage() {
   const [loading, setLoading] = useState(true);
   const [date, setDate] = useState(todayISODateLagos());
   const [mode, setMode] = useState<"day" | "all">("day");
+  const [range, setRange] = useState<"week" | "month" | null>(null);
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       let q = supabase
         .from("teacher_attendance")
-        .select("*")
+        .select("id,teacher_id,user_id,teacher_name,teacher_email,date,sign_in_time,sign_in_lat,sign_in_lng,sign_in_distance_meters,sign_in_photo_url,sign_out_time,sign_out_lat,sign_out_lng,sign_out_photo_url,face_match_score,status,is_late,late_minutes,created_at")
         .order("date", { ascending: false })
         .order("sign_in_time", { ascending: false });
       if (mode === "day") {
         q = q.eq("date", date);
+      } else if (range === "week") {
+        const end = new Date(`${date}T00:00:00Z`); const start = new Date(end); start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+        q = q.gte("date", start.toISOString().slice(0,10)).lte("date", date).limit(500);
+      } else if (range === "month") {
+        q = q.gte("date", `${date.slice(0,7)}-01`).lte("date", date).limit(500);
       } else {
-        q = q.limit(200);
+        q = q.limit(500);
       }
       const { data, error } = await q;
       if (error) throw error;
-      setRecords((data as TeacherAttendance[]) || []);
+      const rows = (data as TeacherAttendance[]) || [];
+      const resolved = await Promise.all(rows.map(async (record) => {
+        const sign = async (value: string | null | undefined) => {
+          if (!value) return null;
+          if (value.startsWith("http")) return value;
+          const { data: object } = await supabase.storage.from("attendance-photos").createSignedUrl(value, 300);
+          return object?.signedUrl || null;
+        };
+        return { ...record, sign_in_photo_url: await sign(record.sign_in_photo_url), sign_out_photo_url: await sign(record.sign_out_photo_url) };
+      }));
+      setRecords(resolved);
     } finally {
       setLoading(false);
     }
-  }, [date, mode]);
+  }, [date, mode, range]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -42,12 +59,14 @@ export default function AdminAttendancePage() {
     return hay.includes(query.toLowerCase());
   });
 
+  const pageCount = Math.max(1, Math.ceil(filtered.length / 20));
+  const pageRows = filtered.slice((page - 1) * 20, page * 20);
   const signedIn = filtered.filter((r) => r.sign_in_time).length;
   const late = filtered.filter((r) => r.is_late).length;
   const completed = filtered.filter((r) => r.sign_out_time).length;
 
   function exportCsv() {
-    const header = ["Date", "Teacher Name", "Email", "Sign In", "Sign Out", "Status", "Late Minutes", "Distance (m)", "Face Score"];
+    const header = ["Date", "Teacher Name", "Email", "Sign In", "Sign Out", "Status", "Late Minutes", "Distance (m)", "Sign-in latitude", "Sign-in longitude", "Sign-in photo", "Sign-out latitude", "Sign-out longitude", "Sign-out photo", "Face Score"];
     const rows = filtered.map((r) => [
       r.date,
       r.teacher_name || "",
@@ -57,6 +76,12 @@ export default function AdminAttendancePage() {
       r.is_late ? "Late" : r.sign_out_time ? "Completed" : r.sign_in_time ? "On time" : "",
       String(r.late_minutes ?? 0),
       r.sign_in_distance_meters != null ? String(r.sign_in_distance_meters) : "",
+      r.sign_in_lat != null ? String(r.sign_in_lat) : "",
+      r.sign_in_lng != null ? String(r.sign_in_lng) : "",
+      r.sign_in_photo_url || "",
+      r.sign_out_lat != null ? String(r.sign_out_lat) : "",
+      r.sign_out_lng != null ? String(r.sign_out_lng) : "",
+      r.sign_out_photo_url || "",
       r.face_match_score != null ? String(r.face_match_score) : "",
     ]);
     const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -77,9 +102,7 @@ export default function AdminAttendancePage() {
           <h1 className="font-serif text-3xl sm:text-4xl text-[#0A1628] tracking-[-0.01em]">Attendance records</h1>
           <p className="mt-2 text-[#5C6F85]">View and track teacher sign-ins and sign-outs.</p>
         </div>
-        <button onClick={exportCsv} className="btn-outline !py-2.5 !px-4 text-sm self-start">
-          <Download size={16} /> Export CSV
-        </button>
+        <div className="flex gap-2"><button onClick={exportCsv} className="btn-outline !py-2.5 !px-4 text-sm self-start"><Download size={16} /> Export CSV / Excel</button><button onClick={() => window.print()} className="btn-outline !py-2.5 !px-4 text-sm self-start">Print / PDF</button></div>
       </div>
 
       {/* Filters */}
@@ -87,17 +110,20 @@ export default function AdminAttendancePage() {
         <div className="flex flex-col lg:flex-row gap-4 lg:items-end">
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setMode("day")}
+              onClick={() => { setMode("day"); setRange(null); setPage(1); }}
               className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${mode === "day" ? "bg-[#0A1628] text-white" : "bg-[#F3F6F9] text-[#5C6F85] hover:text-[#1A2433]"}`}
             >
               By day
             </button>
             <button
-              onClick={() => setMode("all")}
+              onClick={() => { setMode("all"); setRange(null); setPage(1); }}
               className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${mode === "all" ? "bg-[#0A1628] text-white" : "bg-[#F3F6F9] text-[#5C6F85] hover:text-[#1A2433]"}`}
             >
               All records
             </button>
+            <button onClick={() => { setMode("day"); setRange(null); setDate(todayISODateLagos()); setPage(1); }} className="btn-outline !px-3 !py-2 text-xs">Today</button>
+            <button onClick={() => { setMode("all"); setRange("week"); setPage(1); }} className="btn-outline !px-3 !py-2 text-xs">This week</button>
+            <button onClick={() => { setMode("all"); setRange("month"); setPage(1); }} className="btn-outline !px-3 !py-2 text-xs">This month</button>
           </div>
 
           {mode === "day" && (
@@ -108,7 +134,7 @@ export default function AdminAttendancePage() {
                 <input
                   type="date"
                   value={date}
-                  onChange={(e) => setDate(e.target.value)}
+                  onChange={(e) => { setDate(e.target.value); setPage(1); }}
                   className="input !pl-9 !py-2.5 !w-auto"
                 />
               </div>
@@ -122,7 +148,7 @@ export default function AdminAttendancePage() {
               <input
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); setPage(1); }}
                 placeholder="Search by name or email..."
                 className="input !pl-9 !py-2.5"
               />
@@ -149,18 +175,19 @@ export default function AdminAttendancePage() {
                 <th className="px-5 py-3.5 font-medium">Date</th>
                 <th className="px-5 py-3.5 font-medium">Sign in</th>
                 <th className="px-5 py-3.5 font-medium">Sign out</th>
+                <th className="px-5 py-3.5 font-medium">Photos</th>
                 <th className="px-5 py-3.5 font-medium">Status</th>
-                <th className="px-5 py-3.5 font-medium">Distance</th>
+                <th className="px-5 py-3.5 font-medium">Distance / location</th>
                 <th className="px-5 py-3.5 font-medium">Face match</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EDF1F5]">
               {loading ? (
-                <tr><td colSpan={7} className="px-6 py-12 text-center text-[#7B8CA3]"><span className="inline-flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> Loading...</span></td></tr>
+                <tr><td colSpan={9} className="px-6 py-12 text-center text-[#7B8CA3]"><span className="inline-flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> Loading...</span></td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={7} className="px-6 py-12 text-center text-[#7B8CA3]">No attendance records found.</td></tr>
+                <tr><td colSpan={9} className="px-6 py-12 text-center text-[#7B8CA3]">No attendance records found.</td></tr>
               ) : (
-                filtered.map((r) => (
+                pageRows.map((r) => (
                   <tr key={r.id} className="hover:bg-[#FAFBFC]">
                     <td className="px-5 py-3.5">
                       <p className="font-medium text-[#1A2433] whitespace-nowrap">{r.teacher_name || "—"}</p>
@@ -169,6 +196,7 @@ export default function AdminAttendancePage() {
                     <td className="px-5 py-3.5 text-[#5C6F85] whitespace-nowrap">{formatDate(r.date)}</td>
                     <td className="px-5 py-3.5 text-[#5C6F85] whitespace-nowrap">{formatTime(r.sign_in_time)}</td>
                     <td className="px-5 py-3.5 text-[#5C6F85] whitespace-nowrap">{formatTime(r.sign_out_time)}</td>
+                    <td className="px-5 py-3.5"><div className="flex gap-2">{r.sign_in_photo_url&&<img src={r.sign_in_photo_url} alt="Sign-in photo" loading="lazy" className="w-9 h-9 rounded-lg object-cover"/>}{r.sign_out_photo_url&&<img src={r.sign_out_photo_url} alt="Sign-out photo" loading="lazy" className="w-9 h-9 rounded-lg object-cover"/>}</div></td>
                     <td className="px-5 py-3.5">
                       {r.is_late ? (
                         <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-medium bg-orange-50 text-orange-700">Late ({r.late_minutes}m)</span>
@@ -181,7 +209,7 @@ export default function AdminAttendancePage() {
                       )}
                     </td>
                     <td className="px-5 py-3.5 text-[#5C6F85] whitespace-nowrap">
-                      {r.sign_in_distance_meters != null ? `${r.sign_in_distance_meters}m` : "—"}
+                      <span>{r.sign_in_distance_meters != null ? `${r.sign_in_distance_meters}m` : "—"}</span><span className="block text-[10px] text-white/35">{r.sign_in_lat!=null&&r.sign_in_lng!=null?`${r.sign_in_lat.toFixed(4)}, ${r.sign_in_lng.toFixed(4)}`:"No location"}</span>
                     </td>
                     <td className="px-5 py-3.5 text-[#5C6F85] whitespace-nowrap">
                       {r.face_match_score != null ? `${r.face_match_score}%` : "—"}
@@ -193,6 +221,7 @@ export default function AdminAttendancePage() {
           </table>
         </div>
       </div>
+      {pageCount > 1 && <div className="flex items-center justify-center gap-4 mt-5"><button className="icon-button" onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1} aria-label="Previous page">‹</button><span className="text-sm text-white/60">Page {page} of {pageCount} · 20 per page</span><button className="icon-button" onClick={()=>setPage(p=>Math.min(pageCount,p+1))} disabled={page===pageCount} aria-label="Next page">›</button></div>}
     </div>
   );
 }

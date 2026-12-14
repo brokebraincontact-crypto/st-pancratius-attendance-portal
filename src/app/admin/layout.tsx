@@ -2,10 +2,9 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { DashboardShell } from "@/components/DashboardShell";
+import { DashboardShell, DashboardSkeleton } from "@/components/DashboardShell";
 import { useAuth } from "@/lib/useAuth";
 import { AuthContext } from "@/lib/auth-context";
-import { Loader2 } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
@@ -22,37 +21,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       router.replace("/teacher");
       return;
     }
-    if (role !== "admin" && role !== "super_admin") {
+    if (role !== "admin" && role !== "secondary_admin" && role !== "super_admin") {
       router.replace("/auth/admin/login");
     }
   }, [auth.loading, auth.userId, auth.profile, router]);
 
-  if (auth.loading) {
-    return (
-      <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gold/10 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 text-[#C99A3F] animate-spin" />
-          </div>
-          <p className="text-sm text-[#5C6F85]">Loading admin portal...</p>
-        </div>
-      </div>
-    );
-  }
+  if (auth.loading) return <DashboardSkeleton role="admin"/>;
 
-  if (!auth.userId || (auth.profile?.role !== "admin" && auth.profile?.role !== "super_admin")) {
-    return (
-      <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-6 h-6 text-[#C99A3F] animate-spin" />
-          <p className="text-sm text-[#5C6F85]">Redirecting...</p>
-        </div>
-      </div>
-    );
-  }
+  if (!auth.userId || (auth.profile?.role !== "admin" && auth.profile?.role !== "secondary_admin" && auth.profile?.role !== "super_admin")) return <DashboardSkeleton role="admin"/>;
 
-  const name = auth.admin?.full_name || auth.profile?.full_name || "Administrator";
-  const avatar = auth.admin?.avatar_url || auth.profile?.avatar_url || null;
+  const name = auth.admin?.first_name?.trim() || auth.profile?.first_name?.trim() || auth.admin?.full_name?.split(" ")[0] || auth.profile?.full_name?.split(" ")[0] || auth.email?.split("@")[0] || "Admin";
+  const avatar = auth.admin?.profile_picture_url || auth.admin?.avatar_url || auth.profile?.avatar_url || null;
 
   return (
     <AuthContext.Provider value={auth}>
@@ -63,10 +42,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         avatarUrl={avatar}
         onSignOut={auth.signOut}
         navItems={[
-          { href: "/admin", label: "Overview", icon: "overview" },
-          { href: "/admin/attendance", label: "Attendance", icon: "attendance" },
+          { href: "/admin", label: "Dashboard", icon: "overview" },
           { href: "/admin/teachers", label: "Teachers", icon: "teachers" },
-          { href: "/admin/settings", label: "Settings", icon: "settings" },
+          { href: "/admin/attendance", label: "Attendance", icon: "attendance" },
+          { href: "/admin/timetable", label: "Timetable", icon: "timetable" },
+          ...(auth.profile?.role === "super_admin" ? [{ href: "/admin/invite", label: "Invite Admin", icon: "invite" as const }] : []),
+          { href: "/admin/settings", label: "Site Setting", icon: "settings" },
         ]}
       >
         {children}

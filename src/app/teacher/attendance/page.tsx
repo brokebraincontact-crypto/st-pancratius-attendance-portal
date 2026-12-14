@@ -70,6 +70,26 @@ export default function TeacherAttendancePage() {
 
   const todayDate = todayISODateLagos();
 
+  async function saveAttendancePhoto(dataUrl: string, attemptAction: "sign_in" | "sign_out") {
+    if (!userId) throw new Error("Your session has expired. Please sign in again.");
+    const blob = await (await fetch(dataUrl)).blob();
+    const path = `${userId}/${todayDate}-${attemptAction}-${Date.now()}.jpg`;
+    const { error } = await supabase.storage.from("attendance-photos").upload(path, blob, { upsert: false, contentType: "image/jpeg" });
+    if (error) throw error;
+    return path;
+  }
+
+  async function logAttempt(status: string, message: string, attemptAction = action, point = coords, distanceMeters = distance, faceScore: number | null = null, photoPath: string | null = null) {
+    if (!teacher || !email) return;
+    const { error } = await supabase.from("teacher_attendance_logs").insert({
+      teacher_id: teacher.id, teacher_email: email.toLowerCase(), full_name: teacher.full_name || profile?.full_name || email,
+      action: attemptAction, status, message, lat: point?.lat ?? null, lng: point?.lng ?? null,
+      distance_meters: distanceMeters, inside_school: status === "success" ? true : status === "outside-school" ? false : null,
+      face_match_score: faceScore, photo_url: photoPath, device_info: typeof navigator !== "undefined" ? navigator.userAgent : null,
+    });
+    if (error) console.warn("Attendance attempt log failed", error.message);
+  }
+
   const loadData = useCallback(async () => {
     if (!userId) return;
     setLoading(true);
@@ -172,14 +192,20 @@ export default function TeacherAttendancePage() {
   }
 
   async function getStoredDescriptor(): Promise<number[] | null> {
-    // First: use stored descriptor
-    if (teacher?.face_descriptor && Array.isArray(teacher.face_descriptor) && teacher.face_descriptor.length > 0) {
-      return teacher.face_descriptor as number[];
-    }
-    // Second: compute from face photo URL
-    if (teacher?.face_photo_url) {
+    if (!teacher || !email) return null;
+    // The dedicated, active Attendance Face template is the matching source of truth.
+    const { data: template } = await supabase.from("teacher_face_templates").select("face_descriptor,face_image_url").eq("teacher_id", teacher.id).ilike("teacher_email", email).eq("is_active", true).maybeSingle();
+    if (template?.face_descriptor && Array.isArray(template.face_descriptor) && template.face_descriptor.length > 0) return template.face_descriptor as number[];
+    const storedFace = template?.face_image_url || teacher.face_photo_url || teacher.attendance_face_url;
+    if (storedFace) {
       try {
-        const desc = await getFaceDescriptorFromDataUrl(teacher.face_photo_url);
+        let faceImage = storedFace;
+        if (!faceImage.startsWith("http")) {
+          const { data: signed } = await supabase.storage.from("teacher-faces").createSignedUrl(faceImage, 300);
+          if (!signed?.signedUrl) return null;
+          faceImage = signed.signedUrl;
+        }
+        const desc = await getFaceDescriptorFromDataUrl(faceImage);
         if (desc) {
           const arr = descriptorToArray(desc);
           // Save it for next time
@@ -211,27 +237,29 @@ export default function TeacherAttendancePage() {
       setStep("error");
       return;
     }
-    if (!teacher.face_photo_url) {
-      setErrorMsg("You need to upload your attendance face photo first. Go to My Profile and upload a clear face photo for attendance verification.");
+    if (!teacher.face_photo_url && !teacher.attendance_face_url) {
+      setErrorMsg("Set up your Attendance Face in Profile before marking attendance.");
       setStep("error");
+      await logAttempt("face-fail", "Attendance Face template is not enrolled.", nextAction);
       return;
     }
     if (!settings) {
       setErrorMsg("School settings could not be loaded. Please try again.");
       setStep("error");
+      await logAttempt("location-denied", "School geofence settings unavailable.", nextAction);
       return;
     }
 
-    const geofenceOn = settings.geofence_enabled === true;
-    if (geofenceOn && (settings.school_lat === null || settings.school_lng === null)) {
-      setErrorMsg("The school location has not been set by the administrator yet. Please contact the admin to set the school location in the Admin Settings.");
+    if (settings.school_lat === null || settings.school_lng === null) {
+      setErrorMsg("School coordinates are not configured. Contact Admin before marking attendance.");
       setStep("error");
+      await logAttempt("location-denied", "School geofence coordinates are not configured.", nextAction);
       return;
     }
 
     // Step 1: Location
     setStep("locating");
-    setStatusMsg(geofenceOn ? "Getting your location. Please allow location access..." : "Checking your location (geofence is currently off)...");
+    setStatusMsg("Getting your location. Please allow location access...");
     let dist: number | null = null;
     try {
       const pos = await getCurrentPosition();
@@ -240,39 +268,35 @@ export default function TeacherAttendancePage() {
         dist = haversineMeters(pos.lat, pos.lng, settings.school_lat, settings.school_lng);
         setDistance(dist);
       }
-      if (geofenceOn && dist !== null && dist > settings.school_radius_meters) {
+      if (dist !== null && dist > settings.school_radius_meters) {
         stopCamera();
         setStep("error");
-        setErrorMsg("You are outside the school compound");
+        setErrorMsg(`You are outside school. Distance: ${Math.round(dist)} m away.`);
+        await logAttempt("outside-school", `Outside school geofence by ${Math.round(dist)} meters.`, nextAction, {lat: pos.lat, lng: pos.lng}, dist);
         return;
       }
     } catch (err) {
-      if (geofenceOn) {
-        setStep("error");
-        setErrorMsg(friendlyError(err));
-        return;
-      }
-      // Geofence is off: allow attendance even if location is unavailable
-      console.warn("Location unavailable (geofence off):", err);
-      setCoords(null);
-      setDistance(null);
+      setStep("error");
+      setErrorMsg("Please switch on Location to mark attendance. Attendance only works inside school.");
+      await logAttempt("location-denied", friendlyError(err), nextAction);
+      return;
     }
 
     // Step 2: Camera + face
     try {
       setStep("camera");
-      setStatusMsg(geofenceOn ? "Location verified. Opening camera for face verification..." : "Location check skipped (geofence off). Opening camera for face verification...");
+      setStatusMsg("Location verified. Opening camera for face verification...");
       await startCamera();
     } catch (err) {
       setStep("error");
-      setErrorMsg(friendlyError(err));
+      setErrorMsg("Camera required for attendance. Allow camera access and try again.");
+      await logAttempt("camera-denied", friendlyError(err), nextAction);
     }
   }
 
   async function captureAndVerify() {
     if (!teacher || !userId || !settings) return;
-    const geofenceOn = settings.geofence_enabled === true;
-    if (geofenceOn && !coords) {
+    if (!coords) {
       setErrorMsg("Location is required. Please try again.");
       setStep("error");
       return;
@@ -295,6 +319,8 @@ export default function TeacherAttendancePage() {
       if (!liveDesc) {
         setStep("camera");
         setStatusMsg("No face was detected. Please face the camera clearly with good lighting and try again.");
+        const rejectedPhoto = await saveAttendancePhoto(frame, action);
+        await logAttempt("face-fail", "Live camera frame did not contain a detectable face.", action, coords, distance, null, rejectedPhoto);
         toast.error("No face detected. Please try again.");
         return;
       }
@@ -304,7 +330,8 @@ export default function TeacherAttendancePage() {
       if (!storedDesc) {
         stopCamera();
         setStep("error");
-        setErrorMsg("Your attendance face photo could not be processed. Please go to My Profile and upload a clear face photo.");
+        setErrorMsg("Your Attendance Face could not be processed. Contact Admin to re-enroll.");
+        await logAttempt("face-fail", "Stored Attendance Face could not be processed.");
         return;
       }
 
@@ -312,9 +339,14 @@ export default function TeacherAttendancePage() {
       if (!comparison.match) {
         stopCamera();
         setStep("error");
-        setErrorMsg(`Face verification failed. The face captured does not match your enrolled attendance photo (match score: ${comparison.score}%). Please try again in good lighting, or update your attendance face photo in your profile.`);
+        setErrorMsg("Face did not match your Attendance Face on file. Try again in good light, no cap or sunglasses.");
+        const rejectedPhoto = await saveAttendancePhoto(frame, action);
+        await logAttempt("face-fail", `Face comparison rejected (${comparison.score}%).`, action, coords, distance, comparison.score, rejectedPhoto);
         return;
       }
+
+      // Preserve the live capture privately for the attendance record.
+      const attendancePhotoPath = await saveAttendancePhoto(frame, action);
 
       // Passed - submit
       setStep("submitting");
@@ -339,14 +371,16 @@ export default function TeacherAttendancePage() {
           is_late: lateInfo.late,
           late_minutes: lateInfo.minutesLate,
           face_match_score: comparison.score,
+          sign_in_photo_url: attendancePhotoPath,
           note: lateInfo.late ? `Signed in late (${lateInfo.minutesLate} min after ${settings.late_time})` : "Signed in on time",
           updated_at: now,
         };
 
         const { error: upsertErr } = await supabase
           .from("teacher_attendance")
-          .upsert(payload, { onConflict: "teacher_id,date" });
+          .insert(payload);
         if (upsertErr) throw upsertErr;
+        await logAttempt("success", `Attendance marked at ${formatTime(now)}.`, "sign_in", coords, dist, comparison.score, attendancePhotoPath);
 
         // Notification
         const notifTitle = lateInfo.late ? "Signed in (Late)" : "Signed in successfully";
@@ -381,12 +415,13 @@ export default function TeacherAttendancePage() {
             sign_out_lat: coords?.lat ?? null,
             sign_out_lng: coords?.lng ?? null,
             sign_out_distance_meters: dist !== null ? Math.round(dist) : null,
-            status: "signed_out",
+            sign_out_photo_url: attendancePhotoPath,
             updated_at: now,
           })
           .eq("id", todayRecord.id)
           .eq("user_id", userId);
         if (updateErr) throw updateErr;
+        await logAttempt("success", `Signed out at ${formatTime(now)}.`, "sign_out", coords, dist, comparison.score, attendancePhotoPath);
 
         await supabase.from("notifications").insert({
           user_id: userId,
@@ -409,6 +444,7 @@ export default function TeacherAttendancePage() {
       stopCamera();
       setStep("error");
       setErrorMsg(friendlyError(err));
+      await logAttempt("failure", friendlyError(err));
     }
   }
 
@@ -673,7 +709,7 @@ export default function TeacherAttendancePage() {
             <h3 className="font-semibold text-[#0A1628] mb-4">How it works</h3>
             <ol className="space-y-4">
               {[
-                { icon: MapPin, title: "Location check", desc: settings?.geofence_enabled ? "Turn on your phone location. You must be inside the school compound." : "Location is recorded when available. Geofence is currently off, so you can sign in from anywhere for now." },
+                { icon: MapPin, title: "Location check", desc: "Turn on your phone location. You must be inside the configured school radius; missing coordinates block attendance." },
                 { icon: ScanFace, title: "Face verification", desc: "Take a quick photo. It must match the face photo in your profile." },
                 { icon: Clock, title: "Time recorded", desc: `Sign in before ${settings?.late_time || "08:00"} to be marked on time.` },
                 { icon: ShieldCheck, title: "Saved securely", desc: "Your record is saved to the school portal and visible to the admin." },
@@ -697,11 +733,9 @@ export default function TeacherAttendancePage() {
               <div>
                 <p className="text-sm font-medium text-[#0A1628]">School location status</p>
                 <p className="text-xs text-[#5C6F85] mt-1 leading-relaxed">
-                  {settings?.geofence_enabled
-                    ? (settings?.school_lat && settings?.school_lng
-                        ? `Geofence is active. Allowed radius: ${settings.school_radius_meters}m from the school location.`
-                        : "Geofence is enabled but the school location has not been set yet. Ask the administrator to set it in Admin Settings.")
-                    : "Geofence is currently turned off by the administrator. You can sign in without being inside the school compound for now."}
+                  {settings?.school_lat !== null && settings?.school_lat !== undefined && settings?.school_lng !== null && settings?.school_lng !== undefined
+                    ? `Mandatory geofence active. Allowed radius: ${settings.school_radius_meters}m from the school location.`
+                    : "School location is not configured. Attendance is blocked until an administrator sets verified coordinates in Admin Settings."}
                 </p>
               </div>
             </div>
