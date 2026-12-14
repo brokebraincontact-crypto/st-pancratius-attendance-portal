@@ -84,7 +84,7 @@ export default function Home() {
         )}
 
         {/* Top nav */}
-        <header className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-8 py-6 flex items-center justify-between">
+        <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between gap-3">
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
             <Logo light name={content.school_short_name} tagline={content.school_location_line} logoUrl={content.logo_url} />
           </motion.div>
@@ -100,7 +100,7 @@ export default function Home() {
         </header>
 
         {content.announcement && (
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-8">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8">
             <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/80 backdrop-blur">
               {content.announcement}
             </div>
@@ -108,7 +108,7 @@ export default function Home() {
         )}
 
         {/* Main content */}
-        <div className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-8 pb-16 pt-6 sm:pt-10 flex flex-col lg:flex-row items-center gap-14 lg:gap-10">
+        <div className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-10 sm:pb-16 pt-5 sm:pt-10 flex flex-col lg:flex-row items-center gap-8 sm:gap-14 lg:gap-10">
           {/* Left: headline */}
           <div className="flex-1 max-w-2xl">
             <motion.div
@@ -127,7 +127,7 @@ export default function Home() {
               variants={fadeUp}
               initial="hidden"
               animate="show"
-              className="font-serif text-[42px] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white"
+              className="font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
             >
               {content.hero_title}
               <span className="block text-transparent bg-clip-text" style={{ backgroundImage: `linear-gradient(to right, ${primary}, #7FE7C4, ${accent})` }}>
@@ -197,7 +197,7 @@ export default function Home() {
 
             <div className="space-y-4">
               {/* Teacher card */}
-              <motion.div custom={3} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-6 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <motion.div custom={3} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${primary}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${primary}26`, borderColor: `${primary}33`, color: primary }}>
@@ -227,7 +227,7 @@ export default function Home() {
               </motion.div>
 
               {/* Admin card */}
-              <motion.div custom={4} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-6 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <motion.div custom={4} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${accent}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${accent}26`, borderColor: `${accent}33`, color: accent }}>
