@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuthContext } from "@/lib/auth-context";
 import { supabase } from "@/lib/supabase";
 import { DashboardBanner } from "@/components/DashboardBanner";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { todayISODateLagos, formatTime, formatDateLong } from "@/lib/utils";
 import type { TeacherAttendance, Teacher } from "@/lib/types";
 import {
@@ -52,7 +53,7 @@ export default function AdminOverviewPage() {
 
   return (
     <div className="p-5 sm:p-8 max-w-7xl mx-auto page-enter">
-      <DashboardBanner audience="Admin" firstName={firstName} date={formatDateLong(new Date().toISOString())} />
+      <DashboardBanner audience="Admin" firstName={firstName} avatarUrl={admin?.profile_picture_url || admin?.avatar_url || profile?.avatar_url} date={formatDateLong(new Date().toISOString())} />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
@@ -157,7 +158,7 @@ function StatCard({ icon, iconClass, label, value }: { icon: React.ReactNode; ic
         <span className="text-sm text-[#5C6F85]">{label}</span>
         <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconClass}`}>{icon}</span>
       </div>
-      <p className="text-3xl font-semibold text-[#0A1628]">{value}</p>
+      <p className="stat-value text-3xl font-semibold text-[#0A1628]">{typeof value === "number" ? <AnimatedNumber value={value} /> : value}</p>
     </div>
   );
 }

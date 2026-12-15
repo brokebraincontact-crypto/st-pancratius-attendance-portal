@@ -36,12 +36,12 @@ export function AuthShell({
       </header>
 
       <div className="relative z-10 flex-1 flex items-start sm:items-center justify-center px-4 sm:px-8 py-6 sm:py-10">
-        <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-16 items-center">
+        <div className="w-full max-w-5xl grid xl:grid-cols-2 gap-6 sm:gap-10 xl:gap-16 items-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden lg:block"
+            className="hidden xl:block"
           >
             <p className="inline-flex items-center gap-2 text-sm font-medium tracking-wide uppercase text-white/50 mb-5">
               <span className={`w-8 h-px ${side === "teacher" ? "bg-emerald-light" : "bg-gold"}`} />
@@ -74,13 +74,13 @@ export function AuthShell({
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 20, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="w-full"
           >
-            <div className="bg-white rounded-3xl shadow-[0_20px_80px_rgba(0,0,0,0.25)] p-5 sm:p-9 border border-white/20 min-w-0">
-              <div className="lg:hidden mb-6">
+            <div className="auth-glass-card bg-white rounded-3xl shadow-[0_20px_80px_rgba(0,0,0,0.25)] p-5 sm:p-9 border border-white/20 min-w-0">
+              <div className="xl:hidden mb-6">
                 <p className={`inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase ${side === "teacher" ? "text-emerald" : "text-[#B8892E]"} mb-2`}>
                   {eyebrow}
                 </p>

@@ -130,7 +130,7 @@ export default function Home() {
               className="font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
             >
               {content.hero_title}
-              <span className="block text-transparent bg-clip-text" style={{ backgroundImage: `linear-gradient(to right, ${primary}, #7FE7C4, ${accent})` }}>
+              <span className="gold-shimmer block text-transparent bg-clip-text" style={{ backgroundImage: `linear-gradient(to right, ${primary}, #7FE7C4, ${accent})` }}>
                 {content.hero_title_highlight}
               </span>
             </motion.h1>
