@@ -28,8 +28,8 @@ export const defaultSiteContent: SiteContent = {
   hero_title_highlight: "verified with trust.",
   hero_description:
     "A secure staff portal for St Pancratius Secondary School. Sign in with confidence, mark attendance on campus, and keep every record clear, accurate, and accountable.",
-  primary_color: "#1E8F6A",
-  accent_color: "#D4A853",
+  primary_color: "#0F2340",
+  accent_color: "#C9A227",
   hero_image_url: "",
   logo_url: "",
   show_effects: true,

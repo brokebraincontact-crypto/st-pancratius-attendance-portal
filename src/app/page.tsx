@@ -64,8 +64,8 @@ export default function Home() {
     load();
   }, []);
 
-  const primary = content.primary_color || "#1E8F6A";
-  const accent = content.accent_color || "#D4A853";
+  const primary = content.primary_color || "#0F2340";
+  const accent = content.accent_color || "#C9A227";
   const footer = content.footer_text.replace("{year}", String(new Date().getFullYear()));
 
   return (

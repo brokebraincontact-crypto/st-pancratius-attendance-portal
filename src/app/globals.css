@@ -80,3 +80,30 @@ div[data-sonner-toaster]{--width: min(356px, calc(100vw - 24px))}li[data-sonner-
 .auth-glass-card form>*{animation:fieldEnter .42s cubic-bezier(.16,1,.3,1) both}.auth-glass-card form>*:nth-child(1){animation-delay:.06s}.auth-glass-card form>*:nth-child(2){animation-delay:.11s}.auth-glass-card form>*:nth-child(3){animation-delay:.16s}.auth-glass-card form>*:nth-child(4){animation-delay:.21s}.auth-glass-card form>*:nth-child(5){animation-delay:.26s}@keyframes fieldEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .stat-card>div>span:last-child{background-image:linear-gradient(145deg,rgba(232,200,111,.15),rgba(86,209,190,.08));border:1px solid rgba(232,200,111,.15);color:#f0d889!important;transition:transform .25s ease,box-shadow .25s ease}.stat-card:hover>div>span:last-child{transform:rotate(-5deg) scale(1.06);box-shadow:0 0 24px rgba(232,200,111,.18)}
 @media(prefers-reduced-motion:reduce){.gold-shimmer,.auth-glass-card form>*{animation:none!important}}
+
+/* Settings contrasts and breakpoint guarantees for real narrow/mobile viewports */
+.admin-settings-page{width:100%;max-width:100%;min-width:0;padding-inline:clamp(1rem,2.5vw,2rem)}
+.admin-settings-page .settings-toggle-card{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:linear-gradient(145deg,#111c33,#0f1b33)!important;color:#f8fafc!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.admin-settings-page .settings-toggle-card p{color:#f8fafc!important}.admin-settings-page .settings-toggle-card p+p{color:#cbd5e1!important}
+.admin-settings-page .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-settings-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),.admin-settings-page select,.admin-settings-page textarea{min-height:48px;padding:14px;max-width:100%}
+.admin-settings-page textarea{min-height:112px}
+.settings-image-upload,.banner-upload-actions{min-width:0}
+@media(max-width:1024px){
+  .admin-settings-page .settings-grid,.admin-settings-page form .grid{grid-template-columns:minmax(0,1fr)!important}
+  .admin-settings-page .location-toolbar{display:flex;flex-direction:column;align-items:stretch}
+  .admin-settings-page .location-toolbar button{width:100%;white-space:normal}
+}
+@media(max-width:767px){
+  .admin-settings-page .settings-toggle-card{flex-direction:column;align-items:stretch}
+  .admin-settings-page .settings-toggle-card button{width:100%}
+  .admin-settings-page .settings-image-upload,.admin-settings-page .banner-upload-actions{display:flex;flex-direction:column;align-items:stretch;width:100%}
+  .admin-settings-page .settings-image-upload button,.admin-settings-page .banner-upload-actions button{width:100%}
+  .admin-settings-page button.btn-primary,.admin-settings-page button.btn-gold{width:100%;min-height:50px;padding:14px 20px;white-space:normal;overflow-wrap:anywhere}
+  .admin-settings-page .glass,.admin-settings-page form{padding:1rem}
+}
+@media(max-width:1024px){.admin-settings-page .grid[class*="sm:grid-cols-"],.admin-settings-page .grid[class*="md:grid-cols-"]{grid-template-columns:minmax(0,1fr)!important}}
+.bg-\[\#FAFBFC\],.bg-\[\#FAFCFF\],.bg-\[\#F7FAF8\]{background-color:rgba(17,28,51,.82)!important;color:#e2e8f0!important;backdrop-filter:blur(18px)}
+.text-emerald-900,.text-emerald-800,.text-amber-800{color:#d6e6df!important}
+.side-link{font-size:15px;padding:14px 16px}.side-link .side-icon{width:22px;height:22px}
+@media(max-width:767px){.side-link{min-height:48px}.admin-settings-page .settings-grid{grid-template-columns:minmax(0,1fr)!important}}
