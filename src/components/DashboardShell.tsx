@@ -134,12 +134,12 @@ export function DashboardShell({
     <div className="lux-app min-h-screen">
       <div aria-hidden="true" className="ambient-layer"><div className="ambient-mesh"/><div className="smoke smoke-top"/><div className="smoke smoke-bottom"/></div>
       {/* Desktop sidebar */}
-      <aside className={cn("hidden xl:fixed xl:inset-y-0 xl:left-0 xl:flex xl:flex-col sidebar-glass z-30 transition-[width] duration-300", collapsed ? "xl:w-[88px]" : "xl:w-[280px]")}>
+      <aside className={cn("hidden md:fixed md:inset-y-0 md:left-0 md:flex md:flex-col sidebar-glass z-30 transition-[width] duration-300", collapsed ? "md:w-[72px] lg:w-[80px] min-[1440px]:w-[88px]" : "md:w-[240px] lg:w-[260px] min-[1440px]:w-[280px]")}>
         <SidebarContent isCollapsed={collapsed} />
       </aside>
 
       {/* Mobile header */}
-      <div className="xl:hidden sticky top-0 z-40 mobile-topbar">
+      <div className="md:hidden sticky top-0 z-40 mobile-topbar">
         <div className="flex items-center justify-between px-4 h-16">
           <Link href="/" className="flex items-center gap-2.5">
             <LogoMark className="w-9 h-9" />
@@ -163,7 +163,7 @@ export function DashboardShell({
       {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div id="dashboard-mobile-navigation" key="mobile-nav" className="xl:hidden fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22 }}>
+          <motion.div id="dashboard-mobile-navigation" key="mobile-nav" className="md:hidden fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22 }}>
             <button type="button" className="mobile-nav-backdrop absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu" />
             <motion.aside className="mobile-drawer" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 360, damping: 34 }}>
               <SidebarContent onNavigate={() => setMobileOpen(false)} />
@@ -173,7 +173,7 @@ export function DashboardShell({
       </AnimatePresence>
 
       {/* Main */}
-      <div className={cn("relative z-[1] transition-[padding] duration-300", collapsed ? "xl:pl-[88px]" : "xl:pl-[280px]")}>
+      <div className={cn("relative z-[1] transition-[padding] duration-300", collapsed ? "md:pl-[72px] lg:pl-[80px] min-[1440px]:pl-[88px]" : "md:pl-[240px] lg:pl-[260px] min-[1440px]:pl-[280px]")}>
         <main className="min-h-screen">
           {children}
         </main>
@@ -187,12 +187,12 @@ export function DashboardSkeleton({ role }: { role: "teacher" | "admin" }) {
   return (
     <div className="lux-app min-h-screen">
       <div aria-hidden="true" className="ambient-layer"><div className="ambient-mesh"/><div className="smoke smoke-top"/><div className="smoke smoke-bottom"/></div>
-      <aside className="hidden xl:flex fixed inset-y-0 left-0 w-[278px] flex-col sidebar-glass p-5">
+      <aside className="hidden md:flex fixed inset-y-0 left-0 w-[240px] lg:w-[260px] min-[1440px]:w-[280px] flex-col sidebar-glass p-5">
         <div className="flex items-center gap-3 border-b border-white/10 pb-5"><LogoMark className="w-10 h-10"/><div className="flex-1"><div className="skeleton h-3 w-28"/><div className="skeleton h-2 w-20 mt-2"/></div></div>
         <div className="mt-7 space-y-3">{Array.from({length:count},(_,i)=><div key={i} className="skeleton h-11 rounded-2xl"/>)}</div>
         <div className="mt-auto skeleton h-14 rounded-2xl"/>
       </aside>
-      <div className="relative z-[1] xl:pl-[278px]"><header className="xl:hidden mobile-topbar h-[66px]"/><main className="p-5 sm:p-8 max-w-7xl mx-auto"><div className="skeleton h-36 rounded-[26px] mb-6"/><div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">{Array.from({length:4},(_,i)=><div key={i} className="skeleton h-28 rounded-2xl"/>)}</div><div className="grid xl:grid-cols-3 gap-5"><div className="skeleton h-72 rounded-2xl xl:col-span-2"/><div className="skeleton h-72 rounded-2xl"/></div></main></div>
+      <div className="relative z-[1] md:pl-[240px] lg:pl-[260px] min-[1440px]:pl-[280px]"><header className="md:hidden mobile-topbar h-[66px]"/><main className="p-5 sm:p-8 max-w-7xl mx-auto"><div className="skeleton h-36 rounded-[26px] mb-6"/><div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">{Array.from({length:4},(_,i)=><div key={i} className="skeleton h-28 rounded-2xl"/>)}</div><div className="grid xl:grid-cols-3 gap-5"><div className="skeleton h-72 rounded-2xl xl:col-span-2"/><div className="skeleton h-72 rounded-2xl"/></div></main></div>
     </div>
   );
 }

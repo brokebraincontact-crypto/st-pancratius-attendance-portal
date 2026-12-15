@@ -12,6 +12,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+const COLOR_PRESETS = [
+  { name: "Navy and gold", primary: "#0F2340", accent: "#C9A227" },
+  { name: "Evergreen and champagne", primary: "#123B34", accent: "#D6B76A" },
+  { name: "Charcoal and copper", primary: "#252932", accent: "#C77B45" },
+  { name: "Midnight and teal", primary: "#102A43", accent: "#55C7B5" },
+];
+
 export default function AdminSettingsPage() {
   const { admin, profile } = useAuthContext();
   const isSuper = profile?.role === "super_admin" || !!admin?.is_super_admin;
@@ -266,7 +273,7 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="p-5 sm:p-8 max-w-6xl mx-auto page-enter">
+    <div className="admin-settings-page p-5 sm:p-8 max-w-6xl mx-auto page-enter">
       <div className="mb-8">
         <p className="text-sm font-medium text-[#B8892E] mb-1">Admin dashboard</p>
         <h1 className="font-serif text-3xl sm:text-4xl text-[#0A1628] tracking-[-0.01em]">Site settings</h1>
@@ -287,7 +294,7 @@ export default function AdminSettingsPage() {
             </div>
             <p className="text-sm text-[#5C6F85] mb-6">Edit the text shown on the homepage and across the portal.</p>
 
-            <div className="grid sm:grid-cols-2 gap-5">
+            <div className="settings-grid grid sm:grid-cols-2 gap-5">
               <div>
                 <label className="label">School name (full)</label>
                 <input className="input" value={content.school_name_full} onChange={(e) => setC("school_name_full", e.target.value)} />
@@ -355,7 +362,7 @@ export default function AdminSettingsPage() {
             </div>
             <p className="text-sm text-[#5C6F85] mb-6">Customize colors, effects, and images.</p>
 
-            <div className="grid sm:grid-cols-2 gap-5">
+            <div className="settings-grid grid sm:grid-cols-2 gap-5">
               <div>
                 <label className="label">Primary color</label>
                 <div className="flex items-center gap-3">
@@ -372,7 +379,32 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-[#EDF1F5] bg-[#FAFBFC] p-4">
+            <div className="mt-5">
+              <p className="label mb-2">Color presets</p>
+              <div className="color-presets flex flex-wrap gap-2">
+                {COLOR_PRESETS.map((preset) => (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    aria-label={`Apply ${preset.name} palette`}
+                    title={preset.name}
+                    onClick={() => {
+                      setC("primary_color", preset.primary);
+                      setC("accent_color", preset.accent);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-white/80 transition hover:border-[#C9A227]/50 hover:bg-white/10"
+                  >
+                    <span aria-hidden="true" className="flex overflow-hidden rounded-full ring-1 ring-white/20">
+                      <span className="h-4 w-4" style={{ backgroundColor: preset.primary }} />
+                      <span className="h-4 w-4" style={{ backgroundColor: preset.accent }} />
+                    </span>
+                    <span>{preset.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between gap-4 settings-toggle-card rounded-xl p-4">
               <div>
                 <p className="text-sm font-medium text-[#1A2433]">Visual effects</p>
                 <p className="text-xs text-[#7B8CA3] mt-0.5">Show animated glow effects on the homepage.</p>
@@ -380,17 +412,17 @@ export default function AdminSettingsPage() {
               <button
                 type="button"
                 onClick={() => setC("show_effects", !content.show_effects)}
-                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium ${content.show_effects ? "bg-emerald-pale text-emerald" : "bg-[#F0F3F7] text-[#5C6F85]"}`}
+                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium ${content.show_effects ? "bg-[#D4A853]/15 text-[#edcf7d] border border-[#D4A853]/30" : "bg-white/5 text-white/70 border border-white/10"}`}
               >
                 {content.show_effects ? <ToggleRight size={20} /> : <ToggleLeft size={20} />}
                 {content.show_effects ? "On" : "Off"}
               </button>
             </div>
 
-            <div className="mt-6 grid sm:grid-cols-2 gap-6">
+            <div className="settings-grid mt-6 grid sm:grid-cols-2 gap-6">
               <div className="rounded-xl border border-[#EDF1F5] p-4">
                 <p className="text-sm font-medium text-[#1A2433] mb-2">School logo</p>
-                <div className="flex items-center gap-4">
+                <div className="settings-image-upload flex items-center gap-4">
                   <div className="w-16 h-16 rounded-xl bg-[#F3F6F9] border border-[#E3E8EF] overflow-hidden flex items-center justify-center">
                     {content.logo_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -412,7 +444,7 @@ export default function AdminSettingsPage() {
 
               <div className="rounded-xl border border-[#EDF1F5] p-4">
                 <p className="text-sm font-medium text-[#1A2433] mb-2">Hero image (optional)</p>
-                <div className="flex items-center gap-4">
+                <div className="settings-image-upload flex items-center gap-4">
                   <div className="w-16 h-16 rounded-xl bg-[#F3F6F9] border border-[#E3E8EF] overflow-hidden flex items-center justify-center">
                     {content.hero_image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -439,7 +471,7 @@ export default function AdminSettingsPage() {
                 <div className="h-24 sm:h-28 flex-1 rounded-xl overflow-hidden bg-[#0A1628] border border-[#E3E8EF] flex items-center justify-center">
                   {bannerUrl ? <img src={bannerUrl} alt="Dashboard banner preview" className="w-full h-full object-cover" /> : <span className="text-sm text-white/55">No dashboard banner uploaded</span>}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="banner-upload-actions flex items-center gap-2">
                   <input ref={bannerInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; void uploadDashboardBanner(file); }} />
                   <button type="button" onClick={() => bannerInputRef.current?.click()} disabled={uploadingBanner} className="btn-outline !py-2 !px-3 text-sm">
                     {uploadingBanner ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
@@ -467,7 +499,7 @@ export default function AdminSettingsPage() {
             </div>
             <p className="text-sm text-[#5C6F85] mb-6">Control location verification and lateness rules.</p>
 
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-[#EDF1F5] bg-[#FAFBFC] p-4 mb-6">
+            <div className="flex items-center justify-between gap-4 settings-toggle-card rounded-xl p-4 mb-6">
               <div>
                 <p className="text-sm font-medium text-[#1A2433]">Geofence (location restriction)</p>
                 <p className="text-xs text-[#7B8CA3] mt-0.5">Location enforcement is mandatory. Attendance fails closed until verified school coordinates and radius are configured.</p>
@@ -476,14 +508,14 @@ export default function AdminSettingsPage() {
                 type="button"
                 disabled
                 aria-label="Mandatory geofence is enabled"
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-emerald-pale text-emerald cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium bg-[#D4A853]/15 text-[#edcf7d] border border-[#D4A853]/30 cursor-not-allowed"
               >
                 {geofenceEnabled ? <ToggleRight size={20} /> : <ToggleLeft size={20} />}
                 {geofenceEnabled ? "On" : "Off"}
               </button>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-5">
+            <div className="settings-grid grid sm:grid-cols-2 gap-5">
               <div>
                 <label className="label" htmlFor="schoolName">School name</label>
                 <input id="schoolName" className="input" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} />
@@ -495,7 +527,7 @@ export default function AdminSettingsPage() {
             </div>
 
             <div className="pt-5 mt-5 border-t border-[#EDF1F5]">
-              <div className="flex items-center justify-between gap-4 mb-4">
+              <div className="location-toolbar flex items-center justify-between gap-4 mb-4">
                 <div>
                   <p className="text-sm font-medium text-[#1A2433]">School location (geofence)</p>
                   <p className="text-xs text-[#7B8CA3] mt-0.5">Teachers must be within this radius to mark attendance (when geofence is on).</p>
@@ -506,7 +538,7 @@ export default function AdminSettingsPage() {
                 </button>
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-5">
+              <div className="settings-grid grid sm:grid-cols-3 gap-5">
                 <div>
                   <label className="label" htmlFor="lat">Latitude</label>
                   <input id="lat" className="input" value={lat} onChange={(e) => setLat(e.target.value)} placeholder="e.g. 6.5244" />
@@ -561,7 +593,7 @@ export default function AdminSettingsPage() {
               </div>
             ) : (
               <form onSubmit={createInvite} className="space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="settings-grid grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="label" htmlFor="inviteName">Admin name (optional)</label>
                     <input id="inviteName" className="input" value={inviteName} onChange={(e) => setInviteName(e.target.value)} placeholder="Full name" />
