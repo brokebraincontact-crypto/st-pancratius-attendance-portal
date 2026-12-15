@@ -43,6 +43,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         onSignOut={auth.signOut}
         navItems={[
           { href: "/admin", label: "Dashboard", icon: "overview" },
+          { href: "/admin/profile", label: "My Profile", icon: "profile" },
           { href: "/admin/teachers", label: "Teachers", icon: "teachers" },
           { href: "/admin/attendance", label: "Attendance", icon: "attendance" },
           { href: "/admin/timetable", label: "Timetable", icon: "timetable" },

@@ -489,7 +489,7 @@ export default function TeacherAttendancePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-4 mb-6">
               <div className="rounded-xl bg-[#F7F9FB] border border-[#EDF1F5] p-4">
                 <div className="flex items-center gap-2 text-[#5C6F85] text-xs uppercase tracking-wide mb-1">
                   <LogIn size={14} /> Sign in

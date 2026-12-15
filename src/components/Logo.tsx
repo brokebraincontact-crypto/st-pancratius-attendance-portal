@@ -6,7 +6,7 @@ export function LogoMark({ className, light = false }: { className?: string; lig
       viewBox="0 0 64 64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn("w-10 h-10", className)}
+      className={cn("logo-mark w-10 h-10", className)}
       aria-hidden="true"
     >
       <rect width="64" height="64" rx="18" fill={light ? "rgba(255,255,255,0.1)" : "#0A1628"} />
