@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { ArrowLeft } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
+import { AmbientFX } from "@/components/AmbientFX";
 
 export function AuthShell({
   children,
@@ -19,7 +20,8 @@ export function AuthShell({
   side: "teacher" | "admin";
 }) {
   return (
-    <div className="min-h-screen bg-[#0A1628] hero-mesh noise relative flex flex-col">
+    <div className="auth-page-root min-h-screen bg-[#0A1628] hero-mesh noise relative flex flex-col">
+      <AmbientFX />
       <div className="absolute inset-0 grid-pattern pointer-events-none" />
       <div className="absolute top-[-10%] right-[10%] w-[420px] h-[420px] rounded-full bg-emerald/15 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[0%] left-[5%] w-[360px] h-[360px] rounded-full bg-gold/10 blur-[120px] pointer-events-none" />
@@ -35,9 +37,9 @@ export function AuthShell({
         </Link>
       </header>
 
-      <div className="relative z-10 flex-1 flex items-start sm:items-center justify-center px-4 sm:px-8 py-6 sm:py-10">
-        <div className="w-full max-w-5xl grid xl:grid-cols-2 gap-6 sm:gap-10 xl:gap-16 items-center">
-          <motion.div
+      <div className="auth-center-wrap relative z-10 flex-1 flex items-start sm:items-center justify-center px-4 sm:px-8 py-6 sm:py-10">
+        <div className="w-full max-w-5xl mx-auto grid xl:grid-cols-2 gap-6 sm:gap-10 xl:gap-16 items-center justify-items-center xl:justify-items-stretch">
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
@@ -71,9 +73,9 @@ export function AuthShell({
             <div className="mt-12 pt-8 border-t border-white/10 text-sm text-white/40">
               St Pancratius Secondary School, Ebe
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
@@ -89,7 +91,7 @@ export function AuthShell({
               </div>
               {children}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </div>

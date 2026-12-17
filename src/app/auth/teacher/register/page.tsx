@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/AuthShell";
 import { supabase } from "@/lib/supabase";
+import { passwordProblem, cleanText, cleanPhone } from "@/lib/security";
+import { PasswordMeter } from "@/components/PasswordMeter";
 import { friendlyError } from "@/lib/utils";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
@@ -32,8 +34,9 @@ export default function TeacherRegisterPage() {
     e.preventDefault();
     setError(null);
 
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    const pwProblem = passwordProblem(form.password);
+    if (pwProblem) {
+      setError(pwProblem);
       return;
     }
     if (form.password !== form.confirm) {
@@ -46,13 +49,13 @@ export default function TeacherRegisterPage() {
       const email = form.email.trim().toLowerCase();
       const meta = {
         role: "teacher",
-        full_name: form.fullName.trim(),
-        phone: form.phone.trim(),
-        address: form.address.trim(),
-        subjects: form.subjects.trim(),
-        subject: form.subjects.split(",")[0]?.trim() || "",
-        streams: form.streams.trim(),
-        class_name: form.streams.trim(),
+        full_name: cleanText(form.fullName, 120),
+        phone: cleanPhone(form.phone),
+        address: cleanText(form.address, 200),
+        subjects: cleanText(form.subjects, 200),
+        subject: cleanText(form.subjects.split(",")[0] || "", 80),
+        streams: cleanText(form.streams, 120),
+        class_name: cleanText(form.streams, 120),
       };
 
       const { data, error: signUpError } = await supabase.auth.signUp({
@@ -210,6 +213,7 @@ export default function TeacherRegisterPage() {
             </div>
           </div>
           <div>
+            <PasswordMeter value={form.password} />
             <label className="label" htmlFor="confirm">Confirm password</label>
             <input
               id="confirm"

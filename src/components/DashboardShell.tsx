@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { LogoMark } from "@/components/Logo";
 import { cn, getInitials } from "@/lib/utils";
 import {
+  ShieldCheck,
   LayoutDashboard,
   Clock,
   User,
@@ -21,12 +22,12 @@ import {
   PanelLeftOpen,
 } from "lucide-react";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 
 export interface NavItem {
   href: string;
   label: string;
-  icon: "overview" | "attendance" | "profile" | "notifications" | "teachers" | "settings" | "timetable" | "invite";
+  icon: "overview" | "attendance" | "profile" | "notifications" | "teachers" | "settings" | "timetable" | "invite" | "security";
   badge?: number;
 }
 
@@ -39,6 +40,7 @@ const iconMap = {
   settings: Settings,
   timetable: CalendarDays,
   invite: UserPlus,
+  security: ShieldCheck,
 };
 
 export function DashboardShell({
@@ -163,12 +165,12 @@ export function DashboardShell({
       {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div id="dashboard-mobile-navigation" key="mobile-nav" className="md:hidden fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22 }}>
+          <m.div id="dashboard-mobile-navigation" key="mobile-nav" className="md:hidden fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22 }}>
             <button type="button" className="mobile-nav-backdrop absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu" />
-            <motion.aside className="mobile-drawer" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 360, damping: 34 }}>
+            <m.aside className="mobile-drawer" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 360, damping: 34 }}>
               <SidebarContent onNavigate={() => setMobileOpen(false)} />
-            </motion.aside>
-          </motion.div>
+            </m.aside>
+          </m.div>
         )}
       </AnimatePresence>
 
