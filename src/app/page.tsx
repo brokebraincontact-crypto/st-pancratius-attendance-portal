@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo, LogoMark } from "@/components/Logo";
 import { AmbientFX } from "@/components/AmbientFX";
-import { WordReveal } from "@/components/WordReveal";
 import { m } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { defaultSiteContent, mergeSiteContent, type SiteContent } from "@/lib/site-content";
@@ -23,9 +22,8 @@ import {
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
+  hidden: { y: 10 },
   show: (i: number) => ({
-    opacity: 1,
     y: 0,
     transition: { duration: 0.8, delay: i * 0.1, ease },
   }),
@@ -71,7 +69,7 @@ export default function Home() {
   const footer = content.footer_text.replace("{year}", String(new Date().getFullYear()));
 
   return (
-    <main className="min-h-screen bg-[#0A1628] text-white overflow-x-hidden" style={{ ["--primary" as string]: primary, ["--accent" as string]: accent }}>
+    <main className="homepage min-h-screen bg-[#0A1628] text-white overflow-x-hidden" style={{ ["--primary" as string]: primary, ["--accent" as string]: accent }}>
       {/* HERO */}
       <section className="relative min-h-screen flex flex-col hero-mesh noise">
         <AmbientFX />
@@ -87,12 +85,12 @@ export default function Home() {
 
         {/* Top nav */}
         <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between gap-3">
-          <m.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+          <m.div initial={{ y: -10 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease }}>
             <Logo light name={content.school_short_name} tagline={content.school_location_line} logoUrl={content.logo_url} />
           </m.div>
           <m.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: -10 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease }}
             className="hidden sm:flex items-center gap-2 text-sm text-white/60"
           >
@@ -129,11 +127,11 @@ export default function Home() {
               variants={fadeUp}
               initial="hidden"
               animate="show"
-              className="font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
+              className="home-hero-title font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
             >
-              <WordReveal text={content.hero_title} />
-              <span className="gold-shimmer block text-transparent bg-clip-text" style={{ backgroundImage: `linear-gradient(to right, ${primary}, #7FE7C4, ${accent})` }}>
-                <WordReveal text={content.hero_title_highlight} float startAt={String(content.hero_title).split(/\s+/).filter(Boolean).length} />
+              {content.hero_title || defaultSiteContent.hero_title}
+              <span className="home-hero-highlight block text-transparent bg-clip-text">
+                {content.hero_title_highlight || defaultSiteContent.hero_title_highlight}
               </span>
             </m.h1>
 
@@ -142,9 +140,9 @@ export default function Home() {
               variants={fadeUp}
               initial="hidden"
               animate="show"
-              className="mt-6 text-[17px] sm:text-[19px] leading-relaxed text-white/68 max-w-xl"
+              className="home-hero-description mt-6 text-[17px] sm:text-[19px] leading-relaxed text-white max-w-xl"
             >
-              <span className="hero-breathe">{content.hero_description}</span>
+              {content.hero_description || defaultSiteContent.hero_description}
             </m.p>
 
             <m.div
@@ -152,7 +150,7 @@ export default function Home() {
               variants={fadeUp}
               initial="hidden"
               animate="show"
-              className="mt-10 flex flex-wrap gap-x-8 gap-y-4"
+              className="home-hero-pills mt-10 flex flex-wrap gap-x-8 gap-y-4"
             >
               {[
                 { icon: MapPin, label: "Location verified" },
@@ -160,7 +158,7 @@ export default function Home() {
                 { icon: Clock, label: "Real-time sign-in" },
                 { icon: ShieldCheck, label: "Secure & private" },
               ].map((f) => (
-                <div key={f.label} className="flex items-center gap-2.5 text-sm text-white/70">
+                <div key={f.label} className="home-hero-pill flex items-center gap-2.5 text-sm text-white">
                   <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10" style={{ color: primary }}>
                     <f.icon size={16} />
                   </span>
