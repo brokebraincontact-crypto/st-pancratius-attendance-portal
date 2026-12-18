@@ -595,9 +595,12 @@ main h2,.auth-glass-card h1,.auth-glass-card h2{animation:fx-glow 6s ease-in-out
 
 .auth-page-root .auth-glass-card h1,.auth-page-root .auth-glass-card h2{animation:none!important}
 
-/* Solid text with gentle movement; decorative streaks remain behind content. */
-.homepage .fx-streak{background:linear-gradient(90deg,#34d399,#22d3ee,#3b82f6,#a78bfa,#34d399);box-shadow:0 0 12px #22d3ee}
-.homepage .fx-streak-vertical{position:absolute;left:89%;top:-25%;height:20%;width:2px;background:linear-gradient(#34d399,#22d3ee,#3b82f6,#a78bfa,#34d399);box-shadow:0 0 12px #38bdf8;opacity:.18;animation:vertical-streak 15s linear infinite}
-@keyframes vertical-streak{to{transform:translateY(650%)}}
+/* The streak containers move while their colored inner layers cycle using transforms. */
+.homepage .fx-streak,.auth-page-root .fx-streak{overflow:hidden;box-shadow:none;animation:neon-horizontal 10s ease-in-out infinite alternate;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+.homepage .fx-streak-vertical,.auth-page-root .fx-streak-vertical{position:absolute;left:89%;top:0;height:20%;width:2px;overflow:hidden;opacity:.22;animation:neon-vertical 15s ease-in-out infinite alternate;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.homepage .fx-streak::before,.homepage .fx-streak-vertical::before,.auth-page-root .fx-streak::before,.auth-page-root .fx-streak-vertical::before{content:"";position:absolute;inset:0 auto 0 0;width:500%;background:linear-gradient(90deg,#34d399 10%,#22d3c5 30%,#3b82f6 50%,#a78bfa 70%,#34d399 90%);animation:neon-colors 12s linear infinite}
+@keyframes neon-horizontal{from{transform:translateX(125%)}to{transform:translateX(525%)}}
+@keyframes neon-vertical{from{transform:translateY(0)}to{transform:translateY(400%)}}
+@keyframes neon-colors{from{transform:translateX(0)}to{transform:translateX(-80%)}}
 .homepage .home-hero-title,.auth-page-root .auth-glass-card h1,.auth-page-root .auth-glass-card h2{animation:home-copy-slide .55s ease-out both!important}
-@media(prefers-reduced-motion:reduce){.homepage .home-hero-title,.auth-page-root .auth-glass-card h1,.auth-page-root .auth-glass-card h2,.homepage .fx-streak-vertical{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.homepage .home-hero-title,.auth-page-root .auth-glass-card h1,.auth-page-root .auth-glass-card h2,.homepage .fx-streak-vertical,.auth-page-root .fx-streak-vertical{animation:none!important}}
