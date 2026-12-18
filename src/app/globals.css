@@ -523,7 +523,6 @@ main h2,.auth-glass-card h1,.auth-glass-card h2{animation:fx-glow 6s ease-in-out
 
 .homepage h1, .homepage h2, .homepage h3 { font-weight: 700 !important; animation: none !important; opacity: 1 !important; }
 .homepage .home-hero-highlight {
-  color: #7fe7c4;
   background-image: linear-gradient(100deg, #3dd6a3, #a7f0d8, #1e8f6a) !important;
   background-clip: text;
   -webkit-background-clip: text;
