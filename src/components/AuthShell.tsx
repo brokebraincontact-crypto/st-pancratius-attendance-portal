@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { ArrowLeft } from "lucide-react";
 import { AmbientFX } from "@/components/AmbientFX";
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export function AuthShell({
   children,
@@ -21,6 +22,19 @@ export function AuthShell({
 }) {
   const [burst, setBurst] = useState<{ x: number; y: number; id: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const previousPath = useRef(pathname);
+  useEffect(() => {
+    if (previousPath.current !== pathname && !document.hidden && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      card.current?.animate([
+        { transform: "perspective(1200px) rotateY(0deg)" },
+        { transform: "perspective(1200px) rotateY(6deg)" },
+        { transform: "perspective(1200px) rotateY(0deg)" },
+      ], { duration: 500, easing: "ease-in-out" });
+    }
+    previousPath.current = pathname;
+  }, [pathname]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   function decorateTransition(event: React.MouseEvent<HTMLDivElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -84,7 +98,7 @@ export function AuthShell({
           </div>
 
           <div className="w-full auth-shell-motion">
-            <div onClickCapture={decorateTransition} className="auth-glass-card bg-white rounded-3xl shadow-[0_20px_80px_rgba(0,0,0,0.25)] p-5 sm:p-9 border border-white/20 min-w-0">
+            <div ref={card} onClickCapture={decorateTransition} className="auth-glass-card bg-white rounded-3xl shadow-[0_20px_80px_rgba(0,0,0,0.25)] p-5 sm:p-9 border border-white/20 min-w-0">
               <div className="xl:hidden mb-6">
                 <p className={`inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase ${side === "teacher" ? "text-emerald" : "text-[#B8892E]"} mb-2`}>
                   {eyebrow}
