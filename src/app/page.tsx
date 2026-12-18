@@ -29,6 +29,17 @@ const fadeUp = {
   }),
 };
 
+function tiltCard(e: React.PointerEvent<HTMLDivElement>) {
+  if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--tilt-x", `${((e.clientY - r.top) / r.height - .5) * -6}deg`);
+  e.currentTarget.style.setProperty("--tilt-y", `${((e.clientX - r.left) / r.width - .5) * 6}deg`);
+}
+function resetTilt(e: React.PointerEvent<HTMLDivElement>) {
+  e.currentTarget.style.removeProperty("--tilt-x");
+  e.currentTarget.style.removeProperty("--tilt-y");
+}
+
 export default function Home() {
   const [content, setContent] = useState<SiteContent>(defaultSiteContent);
 
@@ -129,9 +140,9 @@ export default function Home() {
               animate="show"
               className="home-hero-title font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
             >
-              {content.hero_title || defaultSiteContent.hero_title}
+              {defaultSiteContent.hero_title}
               <span className="home-hero-highlight block text-transparent bg-clip-text">
-                {content.hero_title_highlight || defaultSiteContent.hero_title_highlight}
+                {defaultSiteContent.hero_title_highlight}
               </span>
             </m.h1>
 
@@ -142,7 +153,7 @@ export default function Home() {
               animate="show"
               className="home-hero-description mt-6 text-[17px] sm:text-[19px] leading-relaxed text-white max-w-xl"
             >
-              {content.hero_description || defaultSiteContent.hero_description}
+              {defaultSiteContent.hero_description}
             </m.p>
 
             <m.div
@@ -197,7 +208,7 @@ export default function Home() {
 
             <div className="space-y-4">
               {/* Teacher card */}
-              <m.div custom={3} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <m.div onPointerMove={tiltCard} onPointerLeave={resetTilt} custom={3} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${primary}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${primary}26`, borderColor: `${primary}33`, color: primary }}>
@@ -227,7 +238,7 @@ export default function Home() {
               </m.div>
 
               {/* Admin card */}
-              <m.div custom={4} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <m.div onPointerMove={tiltCard} onPointerLeave={resetTilt} custom={4} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${accent}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${accent}26`, borderColor: `${accent}33`, color: accent }}>

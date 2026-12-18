@@ -63,6 +63,7 @@ export default function TeacherAttendancePage() {
   const [statusMsg, setStatusMsg] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [successMsg, setSuccessMsg] = useState<string>("");
+  const accuracyRef = useRef<number | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [modelsReady, setModelsReady] = useState(false);
@@ -83,7 +84,7 @@ export default function TeacherAttendancePage() {
     if (!teacher || !email) return;
     const { error } = await supabase.from("teacher_attendance_logs").insert({
       teacher_id: teacher.id, teacher_email: email.toLowerCase(), full_name: teacher.full_name || profile?.full_name || email,
-      action: attemptAction, status, message, lat: point?.lat ?? null, lng: point?.lng ?? null,
+      action: attemptAction, status, message: accuracyRef.current !== null && accuracyRef.current > 100 ? `${message} Low Accuracy (${Math.round(accuracyRef.current)}m).` : message, lat: point?.lat ?? null, lng: point?.lng ?? null,
       distance_meters: distanceMeters, inside_school: status === "success" ? true : status === "outside-school" ? false : null,
       face_match_score: faceScore, photo_url: photoPath, device_info: typeof navigator !== "undefined" ? navigator.userAgent : null,
     });
@@ -125,9 +126,9 @@ export default function TeacherAttendancePage() {
       };
       setSettings({
         school_name_full: String(map.school_name_full || "ST PANCRATIUS SECONDARY SCHOOL EBE").replace(/^"|"$/g, ""),
-        school_lat: map.school_lat === null || map.school_lat === undefined || map.school_lat === "null" ? null : Number(map.school_lat),
-        school_lng: map.school_lng === null || map.school_lng === undefined || map.school_lng === "null" ? null : Number(map.school_lng),
-        school_radius_meters: Number(map.school_radius_meters || 150),
+        school_lat: map.school_lat === null || map.school_lat === undefined || map.school_lat === "null" ? 6.484145 : Number(map.school_lat),
+        school_lng: map.school_lng === null || map.school_lng === undefined || map.school_lng === "null" ? 7.382007 : Number(map.school_lng),
+        school_radius_meters: Number(map.school_radius_meters || 500),
         late_time: String(map.late_time || "08:00").replace(/"/g, ""),
         school_address: String(map.school_address || "Ebe, Enugu State, Nigeria").replace(/"/g, ""),
         allow_teacher_signup: asBool(map.allow_teacher_signup, true),
@@ -231,6 +232,7 @@ export default function TeacherAttendancePage() {
     setAction(nextAction);
     setDistance(null);
     setCoords(null);
+    accuracyRef.current = null;
 
     if (!teacher) {
       setErrorMsg("Your teacher profile could not be loaded. Please refresh the page.");
@@ -263,6 +265,7 @@ export default function TeacherAttendancePage() {
     let dist: number | null = null;
     try {
       const pos = await getCurrentPosition();
+      accuracyRef.current = pos.accuracy;
       setCoords({ lat: pos.lat, lng: pos.lng });
       if (settings.school_lat !== null && settings.school_lng !== null) {
         dist = haversineMeters(pos.lat, pos.lng, settings.school_lat, settings.school_lng);

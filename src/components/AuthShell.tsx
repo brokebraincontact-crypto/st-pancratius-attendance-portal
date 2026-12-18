@@ -40,8 +40,8 @@ export function AuthShell({
       <div className="auth-center-wrap relative z-10 flex-1 flex items-start sm:items-center justify-center px-4 sm:px-8 py-6 sm:py-10">
         <div className="w-full max-w-5xl mx-auto grid xl:grid-cols-2 gap-6 sm:gap-10 xl:gap-16 items-center justify-items-center xl:justify-items-stretch">
           <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 8 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="hidden xl:block"
           >
@@ -76,8 +76,8 @@ export function AuthShell({
           </m.div>
 
           <m.div
-            initial={{ opacity: 0, y: 20, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ y: 8 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="w-full"
           >

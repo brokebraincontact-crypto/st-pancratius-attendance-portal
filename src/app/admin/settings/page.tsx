@@ -38,9 +38,9 @@ export default function AdminSettingsPage() {
 
   const [schoolName, setSchoolName] = useState("ST PANCRATIUS SECONDARY SCHOOL EBE");
   const [schoolAddress, setSchoolAddress] = useState("Ebe, Enugu State, Nigeria");
-  const [lat, setLat] = useState<string>("");
-  const [lng, setLng] = useState<string>("");
-  const [radius, setRadius] = useState<string>("150");
+  const [lat, setLat] = useState<string>("6.484145");
+  const [lng, setLng] = useState<string>("7.382007");
+  const [radius, setRadius] = useState<string>("500");
   const [lateTime, setLateTime] = useState("08:00");
   const [geofenceEnabled, setGeofenceEnabled] = useState(false);
 

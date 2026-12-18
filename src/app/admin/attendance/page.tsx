@@ -8,6 +8,7 @@ import { CalendarDays, Search, Loader2, Download } from "lucide-react";
 
 export default function AdminAttendancePage() {
   const [records, setRecords] = useState<TeacherAttendance[]>([]);
+  const [accuracyLogs, setAccuracyLogs] = useState<{ id: string; full_name: string; action: string; created_at: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [date, setDate] = useState(todayISODateLagos());
   const [mode, setMode] = useState<"day" | "all">("day");
@@ -46,6 +47,8 @@ export default function AdminAttendancePage() {
         return { ...record, sign_in_photo_url: await sign(record.sign_in_photo_url), sign_out_photo_url: await sign(record.sign_out_photo_url) };
       }));
       setRecords(resolved);
+      const { data: lowAccuracy } = await supabase.from("teacher_attendance_logs").select("id,full_name,action,created_at").ilike("message", "%Low Accuracy%").order("created_at", { ascending: false }).limit(100);
+      setAccuracyLogs(lowAccuracy || []);
     } finally {
       setLoading(false);
     }
@@ -164,6 +167,10 @@ export default function AdminAttendancePage() {
         <MiniStat label="Late" value={late} accent="orange" />
         <MiniStat label="Signed out" value={completed} accent="green" />
       </div>
+
+      {accuracyLogs.length > 0 && (
+        <div className="card p-4 mb-6"><h2 className="font-bold text-white">Low Accuracy</h2><ul className="mt-2 space-y-1 text-sm text-white">{accuracyLogs.map((entry) => <li key={entry.id}>{entry.full_name} · {entry.action === "sign_in" ? "Sign in" : "Sign out"} · {formatDate(entry.created_at)} {formatTime(entry.created_at)}</li>)}</ul></div>
+      )}
 
       {/* Table */}
       <div className="rounded-2xl bg-white border border-[#E8EDF3] shadow-soft overflow-hidden">
