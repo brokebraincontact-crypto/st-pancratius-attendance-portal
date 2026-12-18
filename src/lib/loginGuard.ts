@@ -18,14 +18,14 @@ async function call(body: Record<string, unknown>, token?: string): Promise<{ lo
 }
 
 // Drop-in replacement for supabase.auth.signInWithPassword with lockout + logging.
-export async function guardedSignIn(email: string, password: string) {
+export async function guardedSignIn(email: string, password: string, captchaToken?: string) {
   const clean = email.trim();
   const lower = clean.toLowerCase();
   const pre = await call({ action: "check", email: lower });
   if (pre.locked) {
     return { data: { user: null, session: null }, error: new Error(LOCK_MSG) } as unknown as Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>;
   }
-  const result = await supabase.auth.signInWithPassword({ email: clean, password });
+  const result = await supabase.auth.signInWithPassword({ email: clean, password, options: { captchaToken } });
   if (result.error) {
     const post = await call({ action: "record", email: lower, success: false });
     if (post.locked) {

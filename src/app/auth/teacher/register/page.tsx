@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { passwordProblem, cleanText, cleanPhone } from "@/lib/security";
 import { PasswordMeter } from "@/components/PasswordMeter";
+import { useTurnstile } from "@/components/useTurnstile";
 import { friendlyError } from "@/lib/utils";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 export default function TeacherRegisterPage() {
   const router = useRouter();
+  const { getToken, challenge } = useTurnstile();
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -60,7 +62,7 @@ export default function TeacherRegisterPage() {
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password: form.password,
-        options: { data: meta },
+        options: { data: meta, captchaToken: await getToken() },
       });
       if (signUpError) throw signUpError;
 
@@ -222,6 +224,7 @@ export default function TeacherRegisterPage() {
           </div>
         </div>
 
+        {challenge}
         <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
           {loading ? <Loader2 size={18} className="animate-spin" /> : null}
           {loading ? "Creating account..." : "Create teacher account"}

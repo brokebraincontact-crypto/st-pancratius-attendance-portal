@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { guardedSignIn } from "@/lib/loginGuard";
+import { useTurnstile } from "@/components/useTurnstile";
 import { friendlyError } from "@/lib/utils";
 import { Eye, EyeOff, Loader2, Shield } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const { getToken, challenge } = useTurnstile();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -21,7 +23,7 @@ export default function AdminLoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const { data, error: signInError } = await guardedSignIn(email, password);
+      const { data, error: signInError } = await guardedSignIn(email, password, await getToken());
       if (signInError) throw signInError;
       if (!data.user) throw new Error("Unable to sign in. Please try again.");
       router.prefetch("/admin");
@@ -114,6 +116,7 @@ export default function AdminLoginPage() {
           </div>
         </div>
 
+        {challenge}
         <button type="submit" disabled={loading} className="btn-gold w-full mt-2">
           {loading ? <Loader2 size={18} className="animate-spin" /> : null}
           {loading ? "Signing in..." : "Sign in as admin"}

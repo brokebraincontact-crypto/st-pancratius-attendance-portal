@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { passwordProblem, cleanText, cleanPhone } from "@/lib/security";
 import { PasswordMeter } from "@/components/PasswordMeter";
+import { useTurnstile } from "@/components/useTurnstile";
 import { friendlyError } from "@/lib/utils";
 import { Eye, EyeOff, Loader2, Shield } from "lucide-react";
 
 export default function AdminRegisterPage() {
   const router = useRouter();
+  const { getToken, challenge } = useTurnstile();
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -59,6 +61,7 @@ export default function AdminRegisterPage() {
         email,
         password: form.password,
         options: {
+          captchaToken: await getToken(),
           data: {
             full_name: cleanText(form.fullName, 120),
             role: "admin", // not used by claim_profile but harmless
@@ -75,6 +78,7 @@ export default function AdminRegisterPage() {
           const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
             email,
             password: form.password,
+            options: { captchaToken: await getToken() },
           });
           if (signInErr) throw signInErr;
           data = signInData;
@@ -88,6 +92,7 @@ export default function AdminRegisterPage() {
         const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
           email,
           password: form.password,
+          options: { captchaToken: await getToken() },
         });
         if (signInErr) {
           setInfo("Your account was created. Please confirm your email, then sign in and use your invite code.");
@@ -244,6 +249,7 @@ export default function AdminRegisterPage() {
           </div>
         </div>
 
+        {challenge}
         <button type="submit" disabled={loading} className="btn-gold w-full mt-2">
           {loading ? <Loader2 size={18} className="animate-spin" /> : null}
           {loading ? "Verifying invite..." : "Create admin account"}
