@@ -3,8 +3,9 @@
 import { useEffect, useState, useRef } from "react";
 import { useAuthContext } from "@/lib/auth-context";
 import { supabase } from "@/lib/supabase";
+import { detectImage, randomFileId } from "@/lib/security";
 import { getCurrentPosition } from "@/lib/geo";
-import { friendlyError, fileNameSafe } from "@/lib/utils";
+import { friendlyError } from "@/lib/utils";
 import { defaultSiteContent, mergeSiteContent, type SiteContent } from "@/lib/site-content";
 import {
   Save, Loader2, MapPin, Clock, Shield, UserPlus, Copy, CheckCircle2,
@@ -179,10 +180,11 @@ export default function AdminSettingsPage() {
     if (!isSuper) { toast.error("Only the primary administrator can change portal settings."); return; }
     if (kind === "logo") setUploadingLogo(true); else setUploadingHero(true);
     try {
-      if (!file.type.startsWith("image/")) throw new Error("Please select an image file.");
-      if (file.size > 6 * 1024 * 1024) throw new Error("Image too large (max 6MB).");
-      const path = `site/${kind}-${Date.now()}-${fileNameSafe(file.name)}`;
-      const { error: upErr } = await supabase.storage.from("site-assets").upload(path, file, { upsert: true, contentType: file.type });
+      if (file.size > 2 * 1024 * 1024) throw new Error("Image must be 2 MB or smaller.");
+      const kindInfo = await detectImage(file);
+      if (!kindInfo) throw new Error("Only JPG, PNG or WebP images are allowed.");
+      const path = `site/${kind}-${randomFileId(kindInfo.ext)}`;
+      const { error: upErr } = await supabase.storage.from("site-assets").upload(path, file, { upsert: false, contentType: kindInfo.mime });
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from("site-assets").getPublicUrl(path);
       const url = pub.publicUrl;

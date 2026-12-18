@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo, LogoMark } from "@/components/Logo";
-import { motion } from "framer-motion";
+import { AmbientFX } from "@/components/AmbientFX";
+import { m } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { defaultSiteContent, mergeSiteContent, type SiteContent } from "@/lib/site-content";
 import {
@@ -21,9 +22,8 @@ import {
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
+  hidden: { y: 10 },
   show: (i: number) => ({
-    opacity: 1,
     y: 0,
     transition: { duration: 0.8, delay: i * 0.1, ease },
   }),
@@ -69,10 +69,10 @@ export default function Home() {
   const footer = content.footer_text.replace("{year}", String(new Date().getFullYear()));
 
   return (
-    <main className="min-h-screen bg-[#0A1628] text-white overflow-x-hidden" style={{ ["--primary" as string]: primary, ["--accent" as string]: accent }}>
+    <main className="homepage min-h-screen bg-[#0A1628] text-white overflow-x-hidden" style={{ ["--primary" as string]: primary, ["--accent" as string]: accent }}>
       {/* HERO */}
       <section className="relative min-h-screen flex flex-col hero-mesh noise">
-        <div aria-hidden="true" className="home-particles pointer-events-none absolute inset-0 overflow-hidden">{Array.from({length:16},(_,i)=><i key={i} className={`home-bubble home-bubble-${i+1}`}/>)}</div>
+        <AmbientFX />
         {/* Decorative layers */}
         <div className="absolute inset-0 grid-pattern pointer-events-none" />
         {content.show_effects && (
@@ -85,18 +85,18 @@ export default function Home() {
 
         {/* Top nav */}
         <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between gap-3">
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+          <m.div initial={{ y: -10 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease }}>
             <Logo light name={content.school_short_name} tagline={content.school_location_line} logoUrl={content.logo_url} />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
+          </m.div>
+          <m.div
+            initial={{ y: -10 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease }}
             className="hidden sm:flex items-center gap-2 text-sm text-white/60"
           >
             <span className="inline-block w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: primary }} />
             Secure attendance portal
-          </motion.div>
+          </m.div>
         </header>
 
         {content.announcement && (
@@ -111,7 +111,7 @@ export default function Home() {
         <div className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-10 sm:pb-16 pt-5 sm:pt-10 flex flex-col lg:flex-row items-center gap-8 sm:gap-14 lg:gap-10">
           {/* Left: headline */}
           <div className="flex-1 max-w-2xl">
-            <motion.div
+            <m.div
               custom={0}
               variants={fadeUp}
               initial="hidden"
@@ -120,37 +120,37 @@ export default function Home() {
             >
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accent }} />
               {content.hero_badge}
-            </motion.div>
+            </m.div>
 
-            <motion.h1
+            <m.h1
               custom={1}
               variants={fadeUp}
               initial="hidden"
               animate="show"
-              className="font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
+              className="home-hero-title font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
             >
-              {content.hero_title}
-              <span className="gold-shimmer block text-transparent bg-clip-text" style={{ backgroundImage: `linear-gradient(to right, ${primary}, #7FE7C4, ${accent})` }}>
-                {content.hero_title_highlight}
+              {content.hero_title || defaultSiteContent.hero_title}
+              <span className="home-hero-highlight block text-transparent bg-clip-text">
+                {content.hero_title_highlight || defaultSiteContent.hero_title_highlight}
               </span>
-            </motion.h1>
+            </m.h1>
 
-            <motion.p
+            <m.p
               custom={2}
               variants={fadeUp}
               initial="hidden"
               animate="show"
-              className="mt-6 text-[17px] sm:text-[19px] leading-relaxed text-white/68 max-w-xl"
+              className="home-hero-description mt-6 text-[17px] sm:text-[19px] leading-relaxed text-white max-w-xl"
             >
-              {content.hero_description}
-            </motion.p>
+              {content.hero_description || defaultSiteContent.hero_description}
+            </m.p>
 
-            <motion.div
+            <m.div
               custom={3}
               variants={fadeUp}
               initial="hidden"
               animate="show"
-              className="mt-10 flex flex-wrap gap-x-8 gap-y-4"
+              className="home-hero-pills mt-10 flex flex-wrap gap-x-8 gap-y-4"
             >
               {[
                 { icon: MapPin, label: "Location verified" },
@@ -158,16 +158,16 @@ export default function Home() {
                 { icon: Clock, label: "Real-time sign-in" },
                 { icon: ShieldCheck, label: "Secure & private" },
               ].map((f) => (
-                <div key={f.label} className="flex items-center gap-2.5 text-sm text-white/70">
+                <div key={f.label} className="home-hero-pill flex items-center gap-2.5 text-sm text-white">
                   <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10" style={{ color: primary }}>
                     <f.icon size={16} />
                   </span>
                   <span>{f.label}</span>
                 </div>
               ))}
-            </motion.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               custom={4}
               variants={fadeUp}
               initial="hidden"
@@ -186,18 +186,18 @@ export default function Home() {
                 ))}
               </div>
               <p>Built for the staff of {content.school_name_full}.</p>
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Right: role cards */}
           <div className="w-full lg:w-[480px] flex-shrink-0">
-            <motion.div custom={2} variants={fadeUp} initial="hidden" animate="show" className="mb-4">
+            <m.div custom={2} variants={fadeUp} initial="hidden" animate="show" className="mb-4">
               <p className="text-sm font-medium text-white/50 tracking-wide uppercase">Choose your portal</p>
-            </motion.div>
+            </m.div>
 
             <div className="space-y-4">
               {/* Teacher card */}
-              <motion.div custom={3} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <m.div custom={3} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${primary}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${primary}26`, borderColor: `${primary}33`, color: primary }}>
@@ -224,10 +224,10 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
 
               {/* Admin card */}
-              <motion.div custom={4} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <m.div custom={4} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${accent}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${accent}26`, borderColor: `${accent}33`, color: accent }}>
@@ -254,12 +254,12 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             </div>
 
-            <motion.p custom={5} variants={fadeUp} initial="hidden" animate="show" className="mt-5 text-[12px] text-white/40 leading-relaxed px-1">
+            <m.p custom={5} variants={fadeUp} initial="hidden" animate="show" className="mt-5 text-[12px] text-white/40 leading-relaxed px-1">
               Admin access is restricted. Only the school&apos;s authorised administrator can sign in or grant admin access.
-            </motion.p>
+            </m.p>
           </div>
         </div>
 

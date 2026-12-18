@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/AuthShell";
 import { supabase } from "@/lib/supabase";
+import { guardedSignIn } from "@/lib/loginGuard";
 import { friendlyError } from "@/lib/utils";
 import { Eye, EyeOff, Loader2, Shield } from "lucide-react";
 
@@ -21,12 +22,10 @@ export default function AdminLoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { data, error: signInError } = await guardedSignIn(email, password);
       if (signInError) throw signInError;
       if (!data.user) throw new Error("Unable to sign in. Please try again.");
+      router.prefetch("/admin");
 
       const { data: profile, error: profileError } = await supabase.rpc("my_profile");
       if (profileError) throw profileError;

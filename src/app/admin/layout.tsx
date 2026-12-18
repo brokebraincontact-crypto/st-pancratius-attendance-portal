@@ -48,6 +48,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           { href: "/admin/attendance", label: "Attendance", icon: "attendance" },
           { href: "/admin/timetable", label: "Timetable", icon: "timetable" },
           ...(auth.profile?.role === "super_admin" ? [{ href: "/admin/invite", label: "Invite Admin", icon: "invite" as const }] : []),
+          ...(auth.profile?.role === "super_admin" ? [{ href: "/admin/security", label: "Security Logs", icon: "security" as const }] : []),
           { href: "/admin/settings", label: "Site Setting", icon: "settings" },
         ]}
       >

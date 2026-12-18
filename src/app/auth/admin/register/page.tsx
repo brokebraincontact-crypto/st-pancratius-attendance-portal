@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/AuthShell";
 import { supabase } from "@/lib/supabase";
+import { passwordProblem, cleanText, cleanPhone } from "@/lib/security";
+import { PasswordMeter } from "@/components/PasswordMeter";
 import { friendlyError } from "@/lib/utils";
 import { Eye, EyeOff, Loader2, Shield } from "lucide-react";
 
@@ -36,8 +38,9 @@ export default function AdminRegisterPage() {
     setError(null);
     setInfo(null);
 
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    const pwProblem = passwordProblem(form.password);
+    if (pwProblem) {
+      setError(pwProblem);
       return;
     }
     if (form.password !== form.confirm) {
@@ -58,7 +61,7 @@ export default function AdminRegisterPage() {
         password: form.password,
         options: {
           data: {
-            full_name: form.fullName.trim(),
+            full_name: cleanText(form.fullName, 120),
             role: "admin", // not used by claim_profile but harmless
           },
         },
@@ -232,6 +235,7 @@ export default function AdminRegisterPage() {
             </div>
           </div>
           <div>
+            <PasswordMeter value={form.password} />
             <label className="label" htmlFor="confirm">Confirm password</label>
             <input
               id="confirm"
