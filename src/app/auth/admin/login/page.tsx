@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuthShell } from "@/components/AuthShell";
 import { supabase } from "@/lib/supabase";
 import { guardedSignIn } from "@/lib/loginGuard";
 import { friendlyError } from "@/lib/utils";
@@ -54,12 +53,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <AuthShell
-      side="admin"
-      eyebrow="Admin Portal"
-      title="School oversight, in one place."
-      description="Sign in to monitor attendance, review teacher records, and manage school settings."
-    >
+    <>
       <div className="mb-6">
         <p className="text-xs font-semibold tracking-wide uppercase text-[#B8892E] mb-1.5">Admin sign-in</p>
         <h2 className="text-2xl font-semibold text-[#0A1628]">Sign in as administrator</h2>
@@ -129,6 +123,6 @@ export default function AdminLoginPage() {
       <p className="mt-6 text-xs text-[#7B8CA3] leading-relaxed">
         Teacher accounts cannot be used to sign in here.
       </p>
-    </AuthShell>
+    </>
   );
 }

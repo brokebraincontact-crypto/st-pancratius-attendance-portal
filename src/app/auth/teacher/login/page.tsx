@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuthShell } from "@/components/AuthShell";
 import { supabase } from "@/lib/supabase";
 import { guardedSignIn } from "@/lib/loginGuard";
 import { friendlyError } from "@/lib/utils";
@@ -83,12 +82,7 @@ export default function TeacherLoginPage() {
   }
 
   return (
-    <AuthShell
-      side="teacher"
-      eyebrow="Teacher Portal"
-      title="Welcome back."
-      description="Sign in to mark your attendance, manage your profile, and keep track of your records."
-    >
+    <>
       <div className="mb-6">
         <p className="text-xs font-semibold tracking-wide uppercase text-emerald mb-1.5">Teacher sign-in</p>
         <h2 className="text-2xl font-semibold text-[#0A1628]">Sign in to your account</h2>
@@ -153,6 +147,6 @@ export default function TeacherLoginPage() {
       <p className="mt-6 text-xs text-[#7B8CA3] leading-relaxed">
         By signing in, you confirm you are a staff member of St Pancratius Secondary School, Ebe.
       </p>
-    </AuthShell>
+    </>
   );
 }

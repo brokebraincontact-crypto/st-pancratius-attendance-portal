@@ -524,7 +524,6 @@ main h2,.auth-glass-card h1,.auth-glass-card h2{animation:fx-glow 6s ease-in-out
 /* Homepage copy: immediately visible, with movement only and no fading. */
 
 .homepage h1, .homepage h2, .homepage h3 { font-weight: 700 !important; animation: none !important; opacity: 1 !important; }
-.homepage .home-hero-title { color: #fff !important; }
 .homepage .home-hero-highlight {
   color: #7fe7c4;
   background-image: linear-gradient(100deg, #3dd6a3, #a7f0d8, #1e8f6a) !important;
@@ -532,7 +531,6 @@ main h2,.auth-glass-card h1,.auth-glass-card h2{animation:fx-glow 6s ease-in-out
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-.homepage .home-hero-description { color: #fff !important; opacity: 1 !important; }
 .homepage .home-hero-pills .home-hero-pill {
   color: #fff !important;
   background: rgba(7,19,43,.9);
@@ -555,9 +553,6 @@ main h2,.auth-glass-card h1,.auth-glass-card h2{animation:fx-glow 6s ease-in-out
 .homepage .hero-mesh .group.relative.rounded-2xl{background:linear-gradient(145deg,#10243af5,#071326f7)!important;border-color:#38bdf866!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform-style:preserve-3d}
 .homepage .hero-mesh .group.relative.rounded-2xl:hover{border-color:#67e8f9!important;box-shadow:0 24px 55px #0008,0 0 28px #22d3ee33!important}
 .homepage .hero-mesh .group.relative.rounded-2xl p,.homepage .text-white\/60,.homepage .text-white\/50,.homepage .text-white\/45,.homepage .text-white\/40{color:#cbd5e1!important}
-.homepage .home-hero-highlight{background-image:linear-gradient(100deg,#a5f3fc,#38bdf8,#60a5fa)!important}
-.homepage .home-hero-pills .home-hero-pill{border-color:#38bdf866}
-.homepage .home-hero-pills .home-hero-pill>span:first-child{color:#a5f3fc!important}
 .auth-center-wrap>div{display:flex;flex-direction:column;align-items:center;max-width:440px;gap:1.5rem}
 .auth-center-wrap>div>div:first-child{width:100%}
 .auth-glass-card{background:linear-gradient(145deg,rgba(10,20,40,.88),rgba(10,20,40,.92))!important;border:1px solid #67e8f988!important;border-radius:0!important;clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);backdrop-filter:blur(24px) saturate(140%)!important;-webkit-backdrop-filter:blur(24px) saturate(140%)!important;box-shadow:inset 0 1px #fff5!important}
@@ -589,3 +584,14 @@ main h2,.auth-glass-card h1,.auth-glass-card h2{animation:fx-glow 6s ease-in-out
 @keyframes fx-bubble{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--x),var(--y),0)}}
 @keyframes fx-streak{0%{transform:translateX(0)}100%{transform:translateX(650%)}}
 .homepage .hero-mesh .group a:first-child::after,.auth-page-root .auth-glass-card button[type=submit]::after{animation:none!important}
+/* The auth layout stays mounted across login and registration routes. */
+.auth-form-content{animation:home-copy-slide .45s ease-out both}
+.auth-particles{position:absolute;z-index:3;pointer-events:none;width:0;height:0}
+.auth-particles i{position:absolute;width:5px;height:5px;border:1px solid #a5f3fc;border-radius:50%;background:#22d3ee;transform:rotate(var(--angle));animation:particle-slide .7s ease-out both}
+@keyframes particle-slide{to{transform:rotate(var(--angle)) translateX(var(--distance)) scale(0)}}
+@media(max-width:767px){.auth-particles i:nth-child(n+11){display:none}}
+@media(prefers-reduced-motion:reduce){.auth-form-content,.auth-particles i{animation:none!important}.auth-particles{display:none}}
+.auth-intro,.auth-shell-motion{animation:home-copy-slide .45s ease-out both}
+@media(prefers-reduced-motion:reduce){.auth-intro,.auth-shell-motion{animation:none!important}}
+.homepage .hero-mesh .group.relative.rounded-2xl:active{opacity:1!important}
+.auth-page-root .auth-glass-card .border-red-200{animation:none!important}

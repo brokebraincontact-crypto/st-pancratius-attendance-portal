@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuthShell } from "@/components/AuthShell";
 import { supabase } from "@/lib/supabase";
 import { passwordProblem, cleanText, cleanPhone } from "@/lib/security";
 import { PasswordMeter } from "@/components/PasswordMeter";
@@ -96,12 +95,7 @@ export default function TeacherRegisterPage() {
   }
 
   return (
-    <AuthShell
-      side="teacher"
-      eyebrow="Teacher Portal"
-      title="Create your account."
-      description="Join the staff portal to mark attendance, manage your profile, and stay connected."
-    >
+    <>
       <div className="mb-6">
         <p className="text-xs font-semibold tracking-wide uppercase text-emerald mb-1.5">Teacher registration</p>
         <h2 className="text-2xl font-semibold text-[#0A1628]">Set up your teacher account</h2>
@@ -237,6 +231,6 @@ export default function TeacherRegisterPage() {
       <p className="mt-6 text-xs text-[#7B8CA3] leading-relaxed">
         Your account is for staff use only. Admin access is separate and controlled by the school administrator.
       </p>
-    </AuthShell>
+    </>
   );
 }

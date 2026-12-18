@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuthShell } from "@/components/AuthShell";
 import { supabase } from "@/lib/supabase";
 import { passwordProblem, cleanText, cleanPhone } from "@/lib/security";
 import { PasswordMeter } from "@/components/PasswordMeter";
@@ -142,12 +141,7 @@ export default function AdminRegisterPage() {
   }
 
   return (
-    <AuthShell
-      side="admin"
-      eyebrow="Admin Portal"
-      title="Authorised access only."
-      description="Admin accounts are created by invitation from the school's primary administrator. You will need a valid invite code."
-    >
+    <>
       <div className="mb-6">
         <p className="text-xs font-semibold tracking-wide uppercase text-[#B8892E] mb-1.5">Admin setup</p>
         <h2 className="text-2xl font-semibold text-[#0A1628]">Redeem your admin invite</h2>
@@ -259,6 +253,6 @@ export default function AdminRegisterPage() {
       <p className="mt-6 text-xs text-[#7B8CA3] leading-relaxed">
         If you don&apos;t have an invite code, contact the school primary administrator.
       </p>
-    </AuthShell>
+    </>
   );
 }

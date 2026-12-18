@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo, LogoMark } from "@/components/Logo";
 import { AmbientFX } from "@/components/AmbientFX";
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { defaultSiteContent, mergeSiteContent, type SiteContent } from "@/lib/site-content";
 import {
@@ -42,6 +42,7 @@ function resetTilt(e: React.PointerEvent<HTMLDivElement>) {
 
 export default function Home() {
   const [content, setContent] = useState<SiteContent>(defaultSiteContent);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const updateVisibility = () => document.documentElement.classList.toggle("tab-hidden", document.hidden);
@@ -96,11 +97,11 @@ export default function Home() {
 
         {/* Top nav */}
         <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between gap-3">
-          <m.div initial={{ y: -10 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease }}>
+          <m.div initial={reduceMotion ? false : { y: -10 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease }}>
             <Logo light name={content.school_short_name} tagline={content.school_location_line} logoUrl={content.logo_url} />
           </m.div>
           <m.div
-            initial={{ y: -10 }}
+            initial={reduceMotion ? false : { y: -10 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease }}
             className="hidden sm:flex items-center gap-2 text-sm text-white/60"
@@ -125,7 +126,7 @@ export default function Home() {
             <m.div
               custom={0}
               variants={fadeUp}
-              initial="hidden"
+              initial={reduceMotion ? false : "hidden"}
               animate="show"
               className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[13px] text-white/75 backdrop-blur mb-8"
             >
@@ -136,7 +137,7 @@ export default function Home() {
             <m.h1
               custom={1}
               variants={fadeUp}
-              initial="hidden"
+              initial={reduceMotion ? false : "hidden"}
               animate="show"
               className="home-hero-title font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
             >
@@ -149,7 +150,7 @@ export default function Home() {
             <m.p
               custom={2}
               variants={fadeUp}
-              initial="hidden"
+              initial={reduceMotion ? false : "hidden"}
               animate="show"
               className="home-hero-description mt-6 text-[17px] sm:text-[19px] leading-relaxed text-white max-w-xl"
             >
@@ -159,7 +160,7 @@ export default function Home() {
             <m.div
               custom={3}
               variants={fadeUp}
-              initial="hidden"
+              initial={reduceMotion ? false : "hidden"}
               animate="show"
               className="home-hero-pills mt-10 flex flex-wrap gap-x-8 gap-y-4"
             >
@@ -181,7 +182,7 @@ export default function Home() {
             <m.div
               custom={4}
               variants={fadeUp}
-              initial="hidden"
+              initial={reduceMotion ? false : "hidden"}
               animate="show"
               className="mt-12 flex items-center gap-4 text-sm text-white/45"
             >
@@ -202,13 +203,13 @@ export default function Home() {
 
           {/* Right: role cards */}
           <div className="w-full lg:w-[480px] flex-shrink-0">
-            <m.div custom={2} variants={fadeUp} initial="hidden" animate="show" className="mb-4">
+            <m.div custom={2} variants={fadeUp} initial={reduceMotion ? false : "hidden"} animate="show" className="mb-4">
               <p className="text-sm font-medium text-white/50 tracking-wide uppercase">Choose your portal</p>
             </m.div>
 
             <div className="space-y-4">
               {/* Teacher card */}
-              <m.div onPointerMove={tiltCard} onPointerLeave={resetTilt} custom={3} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <m.div onPointerMove={tiltCard} onPointerLeave={resetTilt} custom={3} variants={fadeUp} initial={reduceMotion ? false : "hidden"} animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${primary}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${primary}26`, borderColor: `${primary}33`, color: primary }}>
@@ -238,7 +239,7 @@ export default function Home() {
               </m.div>
 
               {/* Admin card */}
-              <m.div onPointerMove={tiltCard} onPointerLeave={resetTilt} custom={4} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <m.div onPointerMove={tiltCard} onPointerLeave={resetTilt} custom={4} variants={fadeUp} initial={reduceMotion ? false : "hidden"} animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${accent}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${accent}26`, borderColor: `${accent}33`, color: accent }}>
@@ -268,7 +269,7 @@ export default function Home() {
               </m.div>
             </div>
 
-            <m.p custom={5} variants={fadeUp} initial="hidden" animate="show" className="mt-5 text-[12px] text-white/40 leading-relaxed px-1">
+            <m.p custom={5} variants={fadeUp} initial={reduceMotion ? false : "hidden"} animate="show" className="mt-5 text-[12px] text-white/40 leading-relaxed px-1">
               Admin access is restricted. Only the school&apos;s authorised administrator can sign in or grant admin access.
             </m.p>
           </div>

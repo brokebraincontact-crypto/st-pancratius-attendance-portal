@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { ArrowLeft } from "lucide-react";
-import { m } from "framer-motion";
 import { AmbientFX } from "@/components/AmbientFX";
+import { useState, useRef, useEffect } from "react";
 
 export function AuthShell({
   children,
@@ -19,6 +19,19 @@ export function AuthShell({
   description: string;
   side: "teacher" | "admin";
 }) {
+  const [burst, setBurst] = useState<{ x: number; y: number; id: number } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  function decorateTransition(event: React.MouseEvent<HTMLDivElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const link = (event.target as Element).closest("a");
+    if (!link || !/^\/auth\/(teacher|admin)\/(login|register)$/.test(link.pathname)) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    setBurst({ x: event.clientX - box.left, y: event.clientY - box.top, id: Date.now() });
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setBurst(null), 700);
+  }
+
   return (
     <div className="auth-page-root min-h-screen bg-[#0A1628] hero-mesh noise relative flex flex-col">
       <AmbientFX />
@@ -39,12 +52,7 @@ export function AuthShell({
 
       <div className="auth-center-wrap relative z-10 flex-1 flex items-start sm:items-center justify-center px-4 sm:px-8 py-6 sm:py-10">
         <div className="w-full max-w-5xl mx-auto grid xl:grid-cols-2 gap-6 sm:gap-10 xl:gap-16 items-center justify-items-center xl:justify-items-stretch">
-          <m.div
-            initial={{ y: 8 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden xl:block"
-          >
+          <div className="auth-intro hidden xl:block">
             <p className="inline-flex items-center gap-2 text-sm font-medium tracking-wide uppercase text-white/50 mb-5">
               <span className={`w-8 h-px ${side === "teacher" ? "bg-emerald-light" : "bg-gold"}`} />
               {eyebrow}
@@ -73,15 +81,10 @@ export function AuthShell({
             <div className="mt-12 pt-8 border-t border-white/10 text-sm text-white/40">
               St Pancratius Secondary School, Ebe
             </div>
-          </m.div>
+          </div>
 
-          <m.div
-            initial={{ y: 8 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full"
-          >
-            <div className="auth-glass-card bg-white rounded-3xl shadow-[0_20px_80px_rgba(0,0,0,0.25)] p-5 sm:p-9 border border-white/20 min-w-0">
+          <div className="w-full auth-shell-motion">
+            <div onClickCapture={decorateTransition} className="auth-glass-card bg-white rounded-3xl shadow-[0_20px_80px_rgba(0,0,0,0.25)] p-5 sm:p-9 border border-white/20 min-w-0">
               <div className="xl:hidden mb-6">
                 <p className={`inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase ${side === "teacher" ? "text-emerald" : "text-[#B8892E]"} mb-2`}>
                   {eyebrow}
@@ -90,8 +93,9 @@ export function AuthShell({
                 <p className="mt-2 text-sm text-[#5C6F85]">{description}</p>
               </div>
               {children}
+              {burst && <span className="auth-particles" aria-hidden="true" key={burst.id} style={{ left: burst.x, top: burst.y }}>{Array.from({ length: 20 }, (_, i) => <i key={i} style={{ "--angle": `${i * 18}deg`, "--distance": `${20 + (i % 5) * 8}px` } as React.CSSProperties} />)}</span>}
             </div>
-          </m.div>
+          </div>
         </div>
       </div>
     </div>
