@@ -1,9 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root{color-scheme:dark;--ink:#060a1f;--gold:#e8c86f;--teal:#55d6c2;--line:rgba(255,255,255,.12);--glass:rgba(15,23,54,.64);--font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{color-scheme:dark;--ink:#060a1f;--gold:#e8c86f;--teal:#55d6c2;--line:rgba(255,255,255,.12);--glass:rgba(15,23,54,.64);--font-body:"Inter Variable",system-ui,-apple-system,"Segoe UI",sans-serif}
 html{scroll-behavior:smooth;background:#060a1f}body{min-height:100vh;margin:0;background:#060a1f;color:#f5f6fb;font-family:var(--font-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}::selection{background:#dabb62;color:#080b1b}button,a,input,select,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}img{max-width:100%}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#080d24}::-webkit-scrollbar-thumb{background:rgba(230,201,119,.34);border-radius:99px}
 @layer utilities{.text-balance{text-wrap:balance}}
@@ -236,13 +235,13 @@ input.pr-11 { padding-right: 2.75rem !important; }
   --ds-border:rgba(255,255,255,.08);--ds-text:#FFFFFF;--ds-body:#CBD5E1;--ds-muted:#94A3B8;
   --ds-input:#0A1530;--ds-input-2:#1A2942;--ds-input-border:#2D3A56;--ds-placeholder:#64748B;
   --ds-gold:#C9A227;--ds-gold-light:#E5C07B;--ds-blue:#3B82F6;--ds-yellow:#FACC15;
-  --ds-font:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ds-font:"Plus Jakarta Sans Variable","Inter Variable",system-ui,-apple-system,"Segoe UI",sans-serif;
   --ds-space:16px;
 }
 @media(min-width:768px){:root{--ds-space:24px}}
 html,body{max-width:100%;overflow-x:hidden;background:var(--ds-bg-deep)}
 body,button,input,select,textarea{font-family:var(--ds-font)}
-.font-serif,h1.font-serif,h2.font-serif{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
+.font-serif,h1.font-serif,h2.font-serif{font-family:"Playfair Display Variable",Georgia,"Times New Roman",serif}
 .lux-app,.hero-mesh{background-color:var(--ds-bg-deep)}
 
 /* ---- 1. CONTRAST: never light-on-light. Every light panel becomes dark navy with light text ---- */

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/playfair-display";
 import "./globals.css";
 import { Toaster } from "sonner";
 
@@ -9,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body className="font-sans antialiased">{children}<Toaster position="top-right" richColors toastOptions={{ style: { fontFamily: "Inter, system-ui, sans-serif" } }}/></body></html>;
+  return <html lang="en"><body className="font-sans antialiased">{children}<Toaster position="top-right" richColors toastOptions={{ style: { fontFamily: "Inter Variable, system-ui, sans-serif" } }}/></body></html>;
 }
