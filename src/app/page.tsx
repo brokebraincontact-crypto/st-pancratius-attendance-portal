@@ -79,27 +79,6 @@ export default function Home() {
     <main className="min-h-screen bg-[#0A1628] text-white overflow-x-hidden" style={{ ["--primary" as string]: primary, ["--accent" as string]: accent }}>
       {/* HERO */}
       <section className="relative min-h-screen flex flex-col hero-mesh noise">
-        <div aria-hidden="true" className="home-motion-layer pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="home-neon-wash" />
-          <svg className="home-neon-lines" viewBox="0 0 1440 1000" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="home-neon-gradient" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#39f27b" />
-                <stop offset="25%" stopColor="#27e2bc" />
-                <stop offset="50%" stopColor="#328dff" />
-                <stop offset="75%" stopColor="#a05cff" />
-                <stop offset="100%" stopColor="#39f27b" />
-              </linearGradient>
-              <filter id="home-neon-glow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-            </defs>
-            <path className="home-neon-squiggle home-neon-squiggle-one" d="M-40 350 C130 280 185 420 340 355 S560 280 720 350 S930 420 1090 350 S1290 285 1480 355" />
-            <path className="home-neon-squiggle home-neon-squiggle-two" d="M-40 610 C130 680 210 535 380 610 S600 690 770 610 S980 535 1140 615 S1320 685 1480 605" />
-            <path className="home-neon-squiggle home-neon-squiggle-three" d="M-40 820 C120 760 220 885 390 815 S610 755 790 820 S1010 885 1180 815 S1360 760 1480 820" />
-          </svg>
-        </div>
         <div aria-hidden="true" className="home-particles pointer-events-none absolute inset-0 overflow-hidden">{Array.from({length:16},(_,i)=><i key={i} className={`home-bubble home-bubble-${i+1}`}/>)}</div>
         {/* Decorative layers */}
         <div className="absolute inset-0 grid-pattern pointer-events-none" />
