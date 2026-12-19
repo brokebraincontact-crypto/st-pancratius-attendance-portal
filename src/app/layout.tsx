@@ -3,8 +3,8 @@ import "./globals.css";
 import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
-  title: "St. Pancratius Secondary School, Ebe",
-  description: "School information, current notices and staff portal for St. Pancratius Secondary School in Ebe, Enugu State.",
+  title: "St Pancratius Secondary School Ebe | Attendance Portal",
+  description: "Staff attendance portal for St Pancratius Secondary School Ebe. Secure sign-in, location-verified attendance, and real-time admin oversight.",
   icons: { icon: "/favicon.svg" },
 };
 
