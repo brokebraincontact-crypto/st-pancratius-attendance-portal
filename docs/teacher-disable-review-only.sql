@@ -135,6 +135,7 @@ begin
       where h.teacher_id = p_teacher_id and h.action = 'disable'
       order by h.created_at desc, h.id desc
       limit 1;
+    if not found then raise exception 'disable audit entry missing; refuse reactivation'; end if;
   end if;
   if v_updated_count = 0 then raise exception 'teacher status did not change'; end if;
 
