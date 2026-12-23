@@ -72,7 +72,7 @@ export default function Home() {
     <main className="min-h-screen bg-[#0A1628] text-white overflow-x-hidden" style={{ ["--primary" as string]: primary, ["--accent" as string]: accent }}>
       {/* HERO */}
       <section className="relative min-h-screen flex flex-col hero-mesh noise">
-        <div aria-hidden="true" className="home-particles pointer-events-none absolute inset-0 overflow-hidden">{Array.from({length:16},(_,i)=><i key={i} className={`home-bubble home-bubble-${i+1}`}/>)}</div>
+        <div aria-hidden="true" className="home-particles pointer-events-none fixed inset-0 overflow-hidden"><i className="home-flare"/>{Array.from({length:16},(_,i)=><i key={i} className={`home-bubble home-bubble-${i+1}`}/>)}</div>
         {/* Decorative layers */}
         <div className="absolute inset-0 grid-pattern pointer-events-none" />
         {content.show_effects && (
@@ -122,18 +122,10 @@ export default function Home() {
               {content.hero_badge}
             </motion.div>
 
-            <motion.h1
-              custom={1}
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
-            >
+            <h1 className="rise-solid hero-title font-serif font-bold text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full">
               {content.hero_title}
-              <span className="gold-shimmer block text-transparent bg-clip-text" style={{ backgroundImage: `linear-gradient(to right, ${primary}, #7FE7C4, ${accent})` }}>
-                {content.hero_title_highlight}
-              </span>
-            </motion.h1>
+              <span className="hero-green block">{content.hero_title_highlight}</span>
+            </h1>
 
             <motion.p
               custom={2}
@@ -197,7 +189,7 @@ export default function Home() {
 
             <div className="space-y-4">
               {/* Teacher card */}
-              <motion.div custom={3} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <div style={{ animationDelay: ".3s" }} className="rise-solid group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${primary}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${primary}26`, borderColor: `${primary}33`, color: primary }}>
@@ -224,10 +216,10 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Admin card */}
-              <motion.div custom={4} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <div style={{ animationDelay: ".4s" }} className="rise-solid group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${accent}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${accent}26`, borderColor: `${accent}33`, color: accent }}>
@@ -254,7 +246,7 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
 
             <motion.p custom={5} variants={fadeUp} initial="hidden" animate="show" className="mt-5 text-[12px] text-white/40 leading-relaxed px-1">
@@ -282,7 +274,7 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#070F1E] border-t border-white/5 py-8">
+      <footer className="relative z-10 bg-[#070F1E] border-t border-white/5 py-8">
         <div className="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
           <div className="flex items-center gap-3">
             <LogoMark light className="w-8 h-8" />
