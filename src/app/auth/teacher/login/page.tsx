@@ -149,6 +149,12 @@ export default function TeacherLoginPage() {
               {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+          <Link
+            href="/auth/teacher/forgot-password"
+            className="mt-2 inline-block text-sm text-emerald font-medium hover:underline"
+          >
+            Forgot password?
+          </Link>
         </div>
 
         <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
