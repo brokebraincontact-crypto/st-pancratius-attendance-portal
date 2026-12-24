@@ -8,6 +8,8 @@ import { supabase } from "@/lib/supabase";
 import { friendlyError } from "@/lib/utils";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
+const DISABLED_MESSAGE = "This teacher account has been disabled by the administrator. Please contact the school admin.";
+
 export default function TeacherLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -20,7 +22,7 @@ export default function TeacherLoginPage() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("disabled") === "1") {
-        setError("This teacher account has been disabled by the administrator. Please contact the school admin.");
+        setError(DISABLED_MESSAGE);
       }
     }
   }, []);
@@ -34,6 +36,10 @@ export default function TeacherLoginPage() {
         email: email.trim(),
         password,
       });
+      if (signInError?.code === "user_banned") {
+        setError(DISABLED_MESSAGE);
+        return;
+      }
       if (signInError) throw signInError;
       if (!data.user) throw new Error("Unable to sign in. Please try again.");
 
@@ -70,7 +76,7 @@ export default function TeacherLoginPage() {
         .maybeSingle();
       if (t && (t as { is_disabled?: boolean }).is_disabled) {
         await supabase.auth.signOut();
-        setError("This teacher account has been disabled by the administrator. Please contact the school admin.");
+        setError(DISABLED_MESSAGE);
         return;
       }
 

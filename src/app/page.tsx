@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo, LogoMark } from "@/components/Logo";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
@@ -29,13 +29,84 @@ const fadeUp = {
   }),
 };
 
+// Headline slide timing, matching heroEdge/heroRise in globals.css. If JavaScript never runs,
+// CSS plays the slide by itself at HEADLINE_START_MS.
+const HEADLINE_START_MS = 4000;
+const HEADLINE_END_MS = 5600;
+
+/** Resolves once the page is drawing smoothly, or after 1.5s. */
+function whenDrawingSmoothly(): Promise<void> {
+  return new Promise((resolve) => {
+    const start = performance.now();
+    let last = start;
+    let smoothFrames = 0;
+    const tick = (now: number) => {
+      smoothFrames = now - last < 60 ? smoothFrames + 1 : 0;
+      last = now;
+      if (smoothFrames >= 4 || now - start > 1500) resolve();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
 export default function Home() {
   const [content, setContent] = useState<SiteContent>(defaultSiteContent);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
 
+  // Slides the headline up on every load, and again when someone comes back to the page.
   useEffect(() => {
-    const updateVisibility = () => document.documentElement.classList.toggle("tab-hidden", document.hidden);
-    updateVisibility(); document.addEventListener("visibilitychange", updateVisibility);
-    return () => document.removeEventListener("visibilitychange", updateVisibility);
+    const slide = (headlineRef.current?.getAnimations({ subtree: true }) ?? []).filter(
+      (animation) => animation instanceof CSSAnimation && /^hero(Edge|Rise)$/.test(animation.animationName),
+    );
+    let cancelled = false;
+    let frame = 0;
+
+    // Setting the time straight after pause() makes the hold immediate; pause() alone waits for the next frame.
+    const holdAt = (position: number) => slide.forEach((animation) => { animation.pause(); animation.currentTime = position; });
+
+    // Moves forward only as frames are drawn, so a phone that freezes pauses the slide instead of skipping it.
+    const playSlide = () => {
+      cancelAnimationFrame(frame);
+      let position = HEADLINE_START_MS;
+      let last = performance.now();
+      const step = (now: number) => {
+        position += Math.min(Math.max(now - last, 0), 40);
+        last = now;
+        holdAt(position);
+        if (position < HEADLINE_END_MS) frame = requestAnimationFrame(step);
+      };
+      holdAt(position);
+      frame = requestAnimationFrame(step);
+    };
+
+    const alreadyPlaying = slide.some((animation) => Number(animation.currentTime) >= HEADLINE_START_MS);
+    if (slide.length && !alreadyPlaying) {
+      holdAt(0);
+      const fontReady = Promise.race([
+        document.fonts.load('700 40px "Playfair Display"').catch(() => undefined),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
+      void Promise.all([fontReady, whenDrawingSmoothly()]).then(() => { if (!cancelled) playSlide(); });
+    }
+
+    let wasHidden = false;
+    const updateVisibility = () => {
+      document.documentElement.classList.toggle("tab-hidden", document.hidden);
+      if (wasHidden && !document.hidden) playSlide();
+      wasHidden = document.hidden;
+    };
+    // Going "back" can restore this page from memory without a reload.
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) playSlide(); };
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", updateVisibility);
+      window.removeEventListener("pageshow", onPageShow);
+    };
   }, []);
 
   useEffect(() => {
@@ -72,7 +143,7 @@ export default function Home() {
     <main className="min-h-screen bg-[#0A1628] text-white overflow-x-hidden" style={{ ["--primary" as string]: primary, ["--accent" as string]: accent }}>
       {/* HERO */}
       <section className="relative min-h-screen flex flex-col hero-mesh noise">
-        <div aria-hidden="true" className="home-particles pointer-events-none absolute inset-0 overflow-hidden">{Array.from({length:16},(_,i)=><i key={i} className={`home-bubble home-bubble-${i+1}`}/>)}</div>
+        <div aria-hidden="true" className="home-particles pointer-events-none fixed inset-0 overflow-hidden"><i className="home-flare"/>{Array.from({length:16},(_,i)=><i key={i} className={`home-bubble home-bubble-${i+1}`}/>)}</div>
         {/* Decorative layers */}
         <div className="absolute inset-0 grid-pattern pointer-events-none" />
         {content.show_effects && (
@@ -122,18 +193,12 @@ export default function Home() {
               {content.hero_badge}
             </motion.div>
 
-            <motion.h1
-              custom={1}
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="font-serif text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full"
-            >
-              {content.hero_title}
-              <span className="gold-shimmer block text-transparent bg-clip-text" style={{ backgroundImage: `linear-gradient(to right, ${primary}, #7FE7C4, ${accent})` }}>
-                {content.hero_title_highlight}
+            <h1 ref={headlineRef} className="hero-title font-serif font-bold text-[clamp(2.25rem,10vw,2.625rem)] sm:text-[56px] lg:text-[68px] leading-[1.05] tracking-[-0.02em] text-white max-w-full">
+              <span className="hero-rise">
+                {content.hero_title}
+                <span className="hero-green block">{content.hero_title_highlight}</span>
               </span>
-            </motion.h1>
+            </h1>
 
             <motion.p
               custom={2}
@@ -197,7 +262,7 @@ export default function Home() {
 
             <div className="space-y-4">
               {/* Teacher card */}
-              <motion.div custom={3} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <div style={{ animationDelay: ".3s" }} className="rise-solid group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${primary}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${primary}26`, borderColor: `${primary}33`, color: primary }}>
@@ -224,10 +289,10 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Admin card */}
-              <motion.div custom={4} variants={fadeUp} initial="hidden" animate="show" className="group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
+              <div style={{ animationDelay: ".4s" }} className="rise-solid group relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-7 hover:bg-white/[0.09] transition-all duration-300">
                 <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: `linear-gradient(to bottom right, ${accent}1a, transparent)` }} />
                 <div className="relative flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${accent}26`, borderColor: `${accent}33`, color: accent }}>
@@ -254,7 +319,7 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
 
             <motion.p custom={5} variants={fadeUp} initial="hidden" animate="show" className="mt-5 text-[12px] text-white/40 leading-relaxed px-1">
@@ -282,7 +347,7 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#070F1E] border-t border-white/5 py-8">
+      <footer className="relative z-10 bg-[#070F1E] border-t border-white/5 py-8">
         <div className="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
           <div className="flex items-center gap-3">
             <LogoMark light className="w-8 h-8" />

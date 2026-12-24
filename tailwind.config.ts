@@ -33,7 +33,7 @@ const config: Config = {
         danger: "#DC4A4A",
       },
       fontFamily: {
-        sans: ["var(--font-outfit)", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        sans: ['"Plus Jakarta Sans"', "Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
         serif: ["var(--font-instrument)", "Georgia", "serif"],
       },
       boxShadow: {
