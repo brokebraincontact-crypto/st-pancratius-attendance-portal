@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { AuthShell } from "@/components/AuthShell";
 import { supabase } from "@/lib/supabase";
 import { friendlyError } from "@/lib/utils";
@@ -23,6 +24,14 @@ export default function TeacherRegisterPage() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const redirectTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (redirectTimer.current) window.clearTimeout(redirectTimer.current);
+    },
+    []
+  );
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -83,8 +92,9 @@ export default function TeacherRegisterPage() {
         return;
       }
 
-      // No session (email confirmation required) - unlikely given config
-      setError("Your account was created. Please check your email to confirm your account, then sign in.");
+      // No session: the email has to be confirmed before the teacher can sign in.
+      toast.success("Account created! Please check your email to confirm your account, then sign in.");
+      redirectTimer.current = window.setTimeout(() => router.push("/auth/teacher/login"), 2500);
     } catch (err) {
       setError(friendlyError(err));
     } finally {

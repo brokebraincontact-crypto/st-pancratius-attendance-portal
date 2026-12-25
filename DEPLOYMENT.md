@@ -21,6 +21,8 @@ Confirmation and password-reset emails are sent by Supabase through custom SMTP.
 - Authentication > Rate Limits: raise "Rate limit for sending emails" before inviting many teachers. Personal Gmail stops at about 500 emails a day.
 - Authentication > URL Configuration: Site URL must be `https://st-pancratius-attendance-portal.vercel.app`, or the links in the emails open the wrong address.
 
+Supabase builds every email link as `https://<site url>/verify?token=…&type=signup|recovery&redirect_to=…`. `next.config.mjs` rewrites `/verify` and `/auth/v1/verify` to `src/app/auth/confirm/page.tsx`, which confirms the account with Supabase and then sends the teacher to the sign-in page. A reset link is handed to `/auth/teacher/reset-password` as a one-time session, so the reset page works in any browser or device.
+
 If the school buys a domain, verify it in Resend and change only the SMTP settings (`smtp.resend.com`, port `465`, username `resend`, password = API key).
 
 ## Vercel
