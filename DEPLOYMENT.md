@@ -12,6 +12,19 @@ The SQL migration has not been run against production. Review/backup the existin
 
 Run `supabase/migrations/20261223_teacher_disable_remove.sql` once, after the file above. Until it is run, the Disable and Remove buttons say so and change nothing. It keeps attendance rows when a teacher is removed, adds the account log, and adds the functions behind the buttons. Only the primary administrator can use them.
 
+## Email (Supabase Auth)
+
+Confirmation and password-reset emails are sent by Supabase through custom SMTP. Supabase's built-in mailer allows 2 emails an hour and only delivers to members of the Supabase team, so it cannot be used for teachers.
+
+- Authentication > Emails > SMTP Settings: host `smtp.gmail.com`, port `465`, username and sender = the school's Gmail address, password = a Google app password. The app password is stored only in Supabase, never in this repository or in Vercel.
+- Changing the Google account password cancels the app password. Create a new one and paste it into the same page.
+- Authentication > Rate Limits: raise "Rate limit for sending emails" before inviting many teachers. Personal Gmail stops at about 500 emails a day.
+- Authentication > URL Configuration: Site URL must be `https://st-pancratius-attendance-portal.vercel.app`, or the links in the emails open the wrong address.
+
+Supabase builds every email link as `https://<site url>/verify?token=…&type=signup|recovery&redirect_to=…`. `next.config.mjs` rewrites `/verify` and `/auth/v1/verify` to `src/app/auth/confirm/page.tsx`, which confirms the account with Supabase and then sends the teacher to the sign-in page. A reset link is handed to `/auth/teacher/reset-password` as a one-time session, so the reset page works in any browser or device.
+
+If the school buys a domain, verify it in Resend and change only the SMTP settings (`smtp.resend.com`, port `465`, username `resend`, password = API key).
+
 ## Vercel
 
 Deploy this same repository/branch to the existing Vercel project. Keep the existing project URL and set the existing Supabase environment variables for Production, Preview, and Development:

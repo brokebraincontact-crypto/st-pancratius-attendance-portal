@@ -17,12 +17,16 @@ export default function TeacherLoginPage() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("disabled") === "1") {
         setError(DISABLED_MESSAGE);
+      }
+      if (params.get("confirmed") === "1") {
+        setNotice("Your email is confirmed. Sign in with your email and password.");
       }
     }
   }, []);
@@ -107,6 +111,15 @@ export default function TeacherLoginPage() {
         </p>
       </div>
 
+      {notice && (
+        <div
+          role="status"
+          className="mb-5 rounded-xl border border-[#3DD6A3]/40 bg-[#3DD6A3]/10 px-4 py-3 text-sm text-[#7BE8C3]"
+        >
+          {notice}
+        </div>
+      )}
+
       {error && (
         <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
@@ -149,6 +162,12 @@ export default function TeacherLoginPage() {
               {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+          <Link
+            href="/auth/teacher/forgot-password"
+            className="mt-2 inline-block text-sm text-emerald font-medium hover:underline"
+          >
+            Forgot password?
+          </Link>
         </div>
 
         <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
